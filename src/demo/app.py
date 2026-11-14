@@ -134,9 +134,9 @@ class LMDecoder:
     """Beam + từ điển + LM 3-gram của Bảng 3.4 (`src.evaluation.lm_decode`, tham số chốt 15/10, không chỉnh ở demo).
     Nạp lần đầu khi cần: LM ~45 MB, dựng decoder vài giây.
 
-    Có tiêu đề tập (tuỳ chọn) → cơ chế (iii) của bổ sung A (`src.evaluation.bias_title`): từ không phải âm tiết tiếng
-    Việt trong tiêu đề được thêm vào từ điển và cộng b (chọn trên nửa tune val_unseen, đọc từ `grid.json`). Tiêu đề
-    trống → đúng decoder gốc."""
+    Có tiêu đề tập (tuỳ chọn) → cơ chế (iv) của bổ sung A (`src.evaluation.bias_title`), cùng b với thẻ podcast dài
+    (`longform.Decoder`) để một tiêu đề cho cùng hành vi ở mọi thẻ: từ ngữ cảnh được thêm vào từ điển và cộng b (chọn
+    trên nửa tune val_unseen, đọc từ `grid_iv.json`). Tiêu đề trống → đúng decoder gốc."""
 
     def __init__(self):
         self._parts = None
@@ -150,7 +150,7 @@ class LMDecoder:
     def title_bonus() -> float | None:
         from src.evaluation import bias_title
         try:
-            return bias_title.chosen_b()
+            return bias_title.chosen_b("iv")
         except (OSError, KeyError, ValueError):
             return None
 

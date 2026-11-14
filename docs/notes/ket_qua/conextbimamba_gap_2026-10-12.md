@@ -250,8 +250,10 @@ mỗi epoch, **không train bù**.
    trong 3 seed cho B; tính hiệu WER (tổng lỗi / tổng từ) trên tập video đã lấy. CI chứa 0 → "không phân biệt được ở 3
    seed". Không dùng "tương đương" / "nhỉnh hơn". Mục đích: CI gộp cả dao động do mẫu test lẫn do huấn luyện.
    Hạn chế phải khai: 3 seed nên phần dao động seed ước thô, nhiều khả năng thấp hơn thực tế. Nguồn: Bouthillier và cs.
-   arXiv:2103.03098 (khuyên ngẫu nhiên hoá nhiều nguồn dao động) — **chưa kiểm** bài có đề xuất đúng thủ tục hai tầng
-   này không (suy luận; kiểm trước khi viết Ch2).
+   arXiv:2103.03098 (khuyên ngẫu nhiên hoá nhiều nguồn dao động). **Đã kiểm 20/10 (bản đầy đủ, MLSys 2021):** bài khuyến
+   nghị ngẫu nhiên hoá càng nhiều nguồn càng tốt (lấy mẫu dữ liệu, khởi tạo…), ưu tiên chia ngẫu nhiên/out-of-bootstrap hơn
+   tập test cố định, tiêu chí P(A > B) ≥ 0,75; **không** đề xuất đúng thủ tục hai tầng (bootstrap tập test × seed) của đề
+   tài — chỉ dẫn cho nguyên tắc, ghi thủ tục là của đề tài.
 5. Kèm theo, **chỉ mô tả, không làm điều kiện**: bảng 9 hiệu WER mọi cặp seed (3 × 3) và số cặp cùng dấu.
 6. **Nhóm 10 ms giữ 1 seed — không có cổng seed** (người dùng 16/10: "cổng 10 không áp dụng"; đề xuất cổng
    "|B1 − relPE 10 ms| < 2 điểm → thêm seed" của AI bị loại). Phát biểu "A khác B" ở 10 ms chỉ khi |hiệu| > 2 điểm **và**

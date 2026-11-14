@@ -1,0 +1,56 @@
+{
+ "mode": "10ms_seeds",
+ "commit": "0090bd75535c980542885aa680a50789b9991630",
+ "minutes": 37.5,
+ "errors": [],
+ "models": {
+  "conextbimamba_seed43": {
+   "epoch": 37,
+   "seconds": {
+    "gs2_test": 1582.7,
+    "clean_test": 9.3
+   },
+   "encoder_params": 12241536
+  },
+  "conextbimamba_seed44": {
+   "epoch": 37,
+   "seconds": {
+    "gs2_test": 1582.6,
+    "clean_test": 9.5
+   },
+   "encoder_params": 12241536
+  },
+  "mamba_seed43": {
+   "epoch": 37,
+   "seconds": {
+    "gs2_test": 345.3,
+    "clean_test": 14.9
+   },
+   "encoder_params": 12285696
+  },
+  "mamba_seed44": {
+   "epoch": 37,
+   "seconds": {
+    "gs2_test": 348.9,
+    "clean_test": 13.1
+   },
+   "encoder_params": 12285696
+  },
+  "conformer_relpos_seed43": {
+   "epoch": 37,
+   "seconds": {
+    "gs2_test": 176.9,
+    "clean_test": 7.5
+   },
+   "encoder_params": 12732672
+  },
+  "conformer_relpos_seed44": {
+   "epoch": 37,
+   "seconds": {
+    "gs2_test": 180.4,
+    "clean_test": 6.1
+   },
+   "encoder_params": 12732672
+  }
+ }
+}

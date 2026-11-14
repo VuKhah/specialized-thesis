@@ -4,15 +4,217 @@ Viết lại gọn **2026-10-15** sau bản rà soát `docs/notes/review/review_
 checklist kiểm kernel, lệnh đẩy từng phiên) lưu nguyên văn ở `docs/notes/luu_tru/todo_luu_tru_2026-10-15.md`. **Nguồn sự thật
 duy nhất cho việc cần làm / đang chặn / đã xong.** Kế hoạch và quyết định ở `Plan.md`; kiến trúc ở `ARCHITECTURE.md`.
 
-## ▶ 2026-10-28 — nháp Ch1–Ch4 đã có (`docs/khoa_luan/ch{1,2,3,4}/`), chờ người dùng đọc
+## ▶ PHIÊN SAU (người dùng 14/11): rà quyển từng chút một từ trên xuống (bìa → Phụ lục) và đóng gói bản nộp
+
+Đối chiếu review Fable 15/10 + Argon xong 14/11: người dùng "đã đầy đủ, không cần thêm" (ba câu đề xuất — Parakeet từ Việt
+thấp nhất, B1 chậm nhất câu ngắn, giữ câu chêm tiếng Anh — **không thêm**). Còn mở: slide/kịch bản theo số 3 seed 10 ms;
+việc C (Gemini + giao diện demo); điền `bia.json`; ⛔ GVHD tên đề tài.
+
+## ▷ 2026-11-12 — góp ý GVHD buổi gặp 07/11 (`docs/notes/trao_doi/gap_thay_2026-11-07.md`)
+
+- [ ] ⛔ Người dùng: Bảng 3.2 tách thế nào để không bị đọc "so theo cột" giữa các nhóm khác điều kiện (phương án A
+      trong ghi chú gặp thầy).
+- [ ] **Người dùng chốt 12/11: thêm seed 43, 44 cho 10 ms** (B1, ConExtBiMamba, Conformer PE; không chạy Conformer
+      không PE; 40 ms giữ nguyên). Mở lại quyết định 16/10 + đóng băng GPU 25/10. ≈ 107 GPU-h, 1,5–2 ngày.
+      Commit `0090bd75` (cùng đợt seed 40 ms), `launch.py --from_scratch` (mới: bỏ rẽ nhánh v1). Phân bổ đề xuất:
+      A B1 s43 · B B1 s44 · C Conformer PE s43 · D Conformer PE s44 · E ConExt s43 + s44. Quota đặt lại 14/11 07:00.
+  - [x] Kiểm 12/11: lần 1 (21:21) lộ hai lỗi — D, E chưa được chia sẻ dataset (người dùng đã chia sẻ); image mặc định
+        lên torch cu130 → wheel mamba không import → `launch.py` ghim `PINNED_IMAGE`. Lần 2 (21:31–22:16) cả 5 đạt;
+        log `reports/results/probe_10ms_seed_2026-11-12/`.
+  - [x] Quy tắc chốt trước: `docs/notes/ket_qua/seed_10ms_quy_tac_2026-11-12.md` (mốc dừng hết 17/11, chỉ dùng khi đủ 6 run).
+  - [x] Phiên 1 cả 6 đạt (rc 0, 0 step loss không hữu hạn): B1 s43 15 ep, s44 14 ep; Conformer PE s43 16, s44 17;
+        ConExt s43 25, s44 24. **Phiên 2 đẩy 07:16–07:17 13/11** (người dùng duyệt). Ước: ConExt xong trong phiên 2
+        (~11:45); B1 cần phiên 3 ~4–4,5 h; Conformer PE phiên 3 ~1,5 h. Output nhỏ: `reports/results/seed_10ms_2026-11-12/`.
+  - [ ] **▶ PHIÊN SAU BẮT ĐẦU TỪ ĐÂY (ghi 13/11 07:30):** 6 phiên 2 RUNNING (đã kiểm: quota tăng đều ~0,2 h/12′ mỗi
+        kernel). Việc tiếp theo:
+        1. `kaggle kernels status` 6 kernel `train-full-seed{43,44}-v2a-{mamba,conformer-relpos,conextbimamba}-s2`
+           (tài khoản A, B, C, D, E, E). ConExt (E) dự kiến **xong hẳn trong phiên 2 ~11:30–11:45** (`finished: true`,
+           38 epoch); A–D xong phiên 2 ~16:15–16:20.
+        2. Tải output nhỏ **chỉ** `--file-pattern "(session_summary\.json|v2a_.*_s2\.log|metrics\.jsonl|config_s2\.yaml)$"`
+           (đừng lấy `eval_val_epoch*.jsonl` — 3,4 MB/file, ~600 MB, không gitignore) vào
+           `reports/results/seed_10ms_2026-11-12/<slug>/`, qua `accounts.mask()`.
+        3. Kiểm: returncode 0, "bỏ 0 step loss không hữu hạn" mọi epoch, `latest.global_step` tăng đúng.
+        4. Đạt → đẩy phiên 3 cho A–D (người dùng 13/11 đã cho "tiếp tục đẩy"):
+           `python scripts/kaggle/train_full/launch.py --session 3 --from_scratch --push --model <m> --account <X>
+           --tag seed<N> --extra --seed <N> --experiment_name <exp>` (tự ghim commit `0090bd75` + image). Ước phiên 3:
+           B1 ~4–4,5 h, Conformer PE ~1,5 h → cả 6 xong ~21:00 13/11. Báo người dùng sau mỗi lần đẩy.
+        5. Đủ 6 run ep37 → chấm theo `docs/notes/ket_qua/seed_10ms_quy_tac_2026-11-12.md` (checkpoint ep37 cần kernel
+           eval GPU cho Mamba; Conformer chấm CPU được), rồi sửa Bảng 3.2/3.3/3.4, Hình 3.1, 3.3.2, 4.1, Kết luận,
+           Tóm tắt, slide. Mốc dừng hết 17/11.
+        **12:01 13/11:** ConExt s43, s44 XONG (phiên 2: rc 0, 38 epoch, `finished`, resume đúng, 0 step NaN; có
+        `epoch37.pt` trong output kernel E). A–D phiên 2 vẫn RUNNING (quota A/B 13,77 · C 13,98 · D 13,62; E 26,56 h).
+        **16:28 13/11:** A–D phiên 2 đạt (rc 0, resume đúng, 0 NaN; B1 s43 30 ep, s44 29 ep; Conformer PE s43 34, s44 33)
+        → **đẩy phiên 3 lúc 16:28**. Ước xong: Conformer PE ~18:20–18:40, B1 ~21:00–21:10. Quota 16:26: A/B 17,5 · C 17,7
+        · D 17,4 h. Đủ 6 run → bước 5 (chấm).
+        **14/11 13:50:** cả 6 run XONG 38/38 epoch (phiên 3 A–D: rc 0, resume đúng, 0 NaN, có `epoch37.pt`).
+        Chấm: `scripts/kaggle/train_full/collect_seeds_10ms.py --push` → dataset A `kltn-v2a-10ms-seeds-ep37` (6 ckpt,
+        epoch 37, số tham số khớp Bảng 3.2); kernel `eval_gs2 --mode 10ms_seeds` (A, image ghim) **đẩy 13:58** → output
+        về `reports/results/gs2_eval_2026-10-19/10ms_seeds/`. Rồi `python -m src.evaluation.score_clean_test` (ghi
+        `clean_test_scored_2026-11-14_seed10ms/`, đối chiếu cột cũ trùng bản 16/10) và `python -m src.evaluation.score_gs2`
+        (ghi `gs2_scored_2026-11-14_seed10ms/`). Kernel chạy thêm 203 câu clean-test: greedy seed 42 không có trong kernel
+        này nên đối chiếu nạp đúng bằng val/val_unseen của checkpoint (`wer_val` trong ckpt).
+        **14/11 ~15:00: CHẤM XONG** → `docs/notes/ket_qua/seed_10ms_ket_qua_2026-11-14.md`. Clean-test 3 seed: B1 14,71 ±
+        0,36 · ConExt 17,34 ± 0,28 · Conformer PE 18,01 ± 2,06; B1 − ConExt −2,63 [−3,63; −1,70], B1 − Conformer PE −3,30
+        [−6,42; −1,32] (A tốt hơn, 9/9), ConExt − Conformer PE không phân biệt được — cùng kết luận bản 1 seed.
+        **14/11 chiều: ĐÃ SỬA QUYỂN** (người dùng "tiến hành sửa và viết lại quyển"): Ch3 3.2.1–3.2.3, Bảng 3.2/3.3/3.4/3.6,
+        3.3.2 viết lại, 3.3.4, 3.4.1, 3.6, Tiểu kết; Hình 3.1 (hai khối cùng CI hai tầng, bỏ dòng ablation khỏi hình) và
+        Hình 3.2 (thêm seed 10 ms) vẽ lại; Ch4 4.1.1, 4.1.2 ("bốn điểm" → hai điểm còn lại), 4.2, Bảng 4.1, 4.4; Mở đầu,
+        Tóm tắt (VN + EN), Kết luận; Phụ lục A, B (thêm Bảng B.3, B.4); `hoi_dap_bao_ve.md` (+ câu Parakeet 80 ms CTC);
+        `nguon_ch3.md`; `scripts/posthoc_10ms_seeds.py`. Build lại: 93 trang, thân văn 59. Sao lưu bản trước ở scratchpad
+        phiên 14/11 (`backup_khoa_luan_2026-11-14`).
+  - [ ] Người dùng: đọc đoạn AI viết lại (3.3.2 hai đoạn cuối, 4.1.1 đoạn "Một encoder có thể hơn…", 4.1.2), sửa bằng
+        giọng mình, ghi `but-phap` mục 9.
+  - [ ] Slide/kịch bản `docs/khoa_luan/slide/kich_ban.md` còn số 10 ms một seed (slide Chính xác, Đóng góp, Kết luận,
+        "bước tiếp: seed ở 10 ms", "bốn khác biệt") → sửa + dựng lại deck, đăng cùng link.
+        Quota 07:30: A 9,25 · B 9,25 · C 9,46 · D 9,11 · E 17,86 h; đặt lại 14/11 07:00. Ước cuối run: A–D ~22–23 h, E ~26 h.
+  - [x] (cũ) **22:18 12/11 đẩy 6 run phiên 1** (`train-full-seed{43,44}-v2a-{mamba,conformer-relpos,conextbimamba}-s1`, 540
+        phút). Phiên 1 xong ~07:30–08:00 13/11. Phiên 2/3: kiểm output (latest.pt, returncode 0, không NaN) rồi **hỏi
+        người dùng** trước khi đẩy (`launch.py ... --session 2 --tag seed43 --from_scratch --account X --push`, tự ghim
+        commit + image phiên 1). Ước: B1, Conformer PE 3 phiên; ConExt 2 phiên.
+  - [ ] Sau đó: Hình 3.1 vẽ lại hai panel ngang hàng (quyết định B kéo theo kết quả).
+- [ ] **C — người dùng chốt 12/11: phải làm, để phiên sau.** Gemini API sửa từ đánh đỏ trong tab Podcast + làm đẹp
+      giao diện (thầy: "hơi đơn giản"). Thiết kế đã bàn: module `src/demo/llm_fix.py` (gửi đoạn phiên âm + tiêu đề/mô tả,
+      đánh dấu từ tin cậy < τ; Gemini trả JSON {id, thay} chỉ cho từ đã đánh dấu; mốc thời gian giữ theo từ gốc); UI bảng
+      đề xuất có cột "Nhận" + nút "Áp dụng" → xuất lại SRT/TXT/JSON/HTML; khoá `GEMINI_API_KEY` qua biến môi trường, không
+      commit; ghi chú trên UI là văn bản được gửi tới Google. Còn chờ người dùng: τ chọn trên chuỗi val_unseen (không
+      clean-test)? có đo WER trước/sau không? `pip install google-genai==3.2.0` bị ngắt giữa chừng 12/11 → kiểm lại.
+- [x] `docs/notes/trao_doi/` vào `.gitignore` (12/11).
+- [ ] Người dùng: hỏi lại thầy ý về hình audio dài/tốc độ (không nghe rõ).
+- [ ] Ôn câu trả lời Parakeet: FastConformer, **80 ms, CTC** (không phải 40 ms, encoder–decoder; encoder–decoder là
+      PhoWhisper) → thêm vào `hoi_dap_bao_ve.md`.
+- [ ] Tìm KLTN mẫu (Khoa/ngành) để đối chiếu bố cục — thầy giao tự tìm.
+
+## ▷ 2026-11-03 — xử lý bản rà hành văn `docs/notes/review/phan_tich_hanh_van_2026-11-01.md` + thuật ngữ
+
+Người dùng: "phần review đúng thì sửa, còn lại cái nào có lợi thì chỉnh"; **thuật ngữ không dịch tràn** ("attention",
+không "tự chú ý"). Chi tiết đã sửa / không theo review: mục 5 cuối bản rà.
+
+**Còn mở sau phiên 03/11 (phiên sau bắt đầu từ đây):** người dùng đọc–sửa bằng giọng mình các đoạn AI viết hôm nay
+(4.1.1, câu đáp 3.3.2/3.4.4/3.5.2, Lời cám ơn, lời MC slide Kết luận) và ghi `but-phap` mục 9; điền nốt `bia.json`
+(logo, niên khoá; tên đề tài chờ GVHD), phạm vi AI ở Lời cam đoan, liên hệ Phụ lục G, scan đề cương; quyết câu seed 42
+trên slide. AI đề xuất tiếp (chưa làm): trang tự kiểm "làm chủ nội dung", soát cỡ chữ hình khi in (Hình 3.1 nhỏ).
+
+- [x] Sửa Mở đầu, Tóm tắt, Ch1–Ch4, Kết luận, Phụ lục, danh mục ký hiệu (51 chỗ cụ thể + lượt thuật ngữ: attention,
+      beam search, tokenizer, ablation, shallow fusion); Hình 4.1 vẽ lại nhãn "Beam search + LM". Luật mới ghi ở
+      `van-phong-khoa-luan` mục 3, 5b và `but-phap` mục 8–9.
+- [ ] Người dùng: đọc đoạn mới viết ở 4.1.1 (lối B + "Đồng ý là… Dẫu vậy…", chuyển từ 3.3.2) và câu đáp mới ở 3.3.2,
+      3.4.4, 3.5.2; sửa bằng giọng mình nếu cần, ghi nhật ký `but-phap` mục 9.
+- [x] Slide đồng bộ với quyển (deck bản 21, phòng tập bản 2, cùng link): thuật ngữ (attention, beam search, subsampling,
+      greedy decoding) ở 14 slide chính + 3 slide dự phòng; đóng góp 3 "thứ hạng đổi theo cấu hình"; Đánh đổi bỏ "nhanh
+      hơn 3–5 lần" khỏi lời nói, thẻ trên slide ghi "Parakeet đo fp32"; bìa lấy tên/MSSV/GVHD từ `bia.json`. Kết luận
+      làm lại: tiêu đề trả lời câu hỏi mở đầu, độ nhạy CI 40 ms (−0,9 đến +1,3), dải "Đề xuất" (Kết luận mục 2), bước
+      tiếp ở chân trang; thêm câu hỏi "đổi do độ phân giải hay do bốn khác biệt?". Tổng ước nói 13:42.
+- [ ] Người dùng: đọc lời MC slide Kết luận mới (bản nháp AI) và sửa bằng giọng mình; quyết câu seed 42 ở slide
+      Chính xác; điền ngày bảo vệ trên bìa.
+- [x] Lượt hai (người dùng: "giải mã tham lam", "lấy mẫu xuống" cũng đổi; "đạt quyển chính thức trong hôm nay"):
+      greedy decoding, subsampling (Hình 2.1, 3.5 vẽ lại); câu dẫn cho 14 bảng phụ lục; ba câu vấp ở Ch3; dấu thanh
+      thống nhất kiểu cũ (33 chỗ "khóa" → "khoá"). Kiểm tự động: mọi hình/bảng/công thức/mục/trích dẫn khớp; 93 trang
+      không tràn lề.
+- [x] Build theo Mẫu 5 (`scripts/build_thesis_docx.py`): tên hình/bảng 11 đậm, chú thích bảng 10 nghiêng giữa, mục
+      1.1.1 đậm không nghiêng, TLTK 11 trái; bìa chính + bìa phụ khung viền theo Mẫu 5 (không số trang); hai phiếu
+      nhận xét theo Mẫu 6; Lời cám ơn nháp (`ket_luan/loi_cam_on.md`). Thông tin cá nhân đọc từ
+      `docs/khoa_luan/bia.json` (gitignore); build in danh sách chỗ còn chờ điền (17 chỗ, tô vàng).
+- [x] Rà chú thích lặp (người dùng: "Encoder (bộ mã hoá)" lặp): mỗi khái niệm chú thích một lần — ASR, CTC, WER đầy
+      đủ ở Mở đầu, Ch1 bỏ ngoặc; encoder/attention không kèm bản dịch; MHSA, RTF, tên Conformer PE một lần; Tóm tắt
+      đổi câu mở và câu hỏi cho khỏi trùng Mở đầu; Phụ lục C bỏ phần chép lại mục 3.1.3; sót "TỰ CHÚ Ý", "lấy mẫu
+      xuống", "bộ tách token", "Điểm lưu mô hình" do ngắt dòng/chữ hoa đã sửa. Quyển: 92 trang, thân văn 59.
+- [x] Rà lần hai cụm "X (chú thích)": S6 còn một lần (câu định nghĩa Ch1), câu (seed 42) trùng ở Phụ lục F bỏ,
+      Danh mục chữ viết tắt thành bảng ba cột không ngoặc. Quét trên tệp Word đã dựng: 0 chú thích thuật ngữ lặp.
+- [ ] **Người dùng điền nốt `docs/khoa_luan/bia.json`** (đã có họ tên, MSSV, bộ môn, GVHD; còn logo, niên khoá, học
+      vị GVHD nếu có) rồi chạy lại build;
+      viết phạm vi dùng AI ở Lời cam đoan, câu cám ơn riêng ở Lời cám ơn, liên hệ ở Phụ lục G; scan đề cương có chữ ký
+      thay trang "Đề cương khoá luận"; kiểm tên trường chính thức trên trang Khoa.
+- [ ] ⛔ GVHD: tên đề tài (hai phương án ghi trong `bia.json`), Mở đầu mục 8, dòng "KHÓA LUẬN TỐT NGHIỆP KỸ SƯ CNTT"
+      có đổi cho ngành Trí tuệ Nhân tạo không.
+
+## ▷ 2026-11-02 — slide dựng lại theo kịch bản 14 slide + phòng tập (người dùng duyệt kịch bản, cho ghi đè deck)
+
+- [x] Deck cùng link https://claude.ai/artifact/XTrMQr4CvYq1WDVwDYUmcQ (phiên bản 18): 14 slide chính (~14 phút) theo sườn
+      27/10, bản đồ 4 trạm (chính xác · chi phí · bên trong · dữ liệu), mỗi slide kết quả một câu khẳng định + biểu đồ vẽ
+      lại từ `reports/results` + dải "Nghĩa là"; 8 slide dự phòng (rq1b, rq2b, mamba, kientruc, ngoaikenh, rq3, vidu,
+      gioihan) đổi sang bảng màu mới; bỏ cauhoi, rq1, rq2, dongop. Ghi chú người trình bày = lời MC.
+- [x] Phòng tập https://claude.ai/artifact/L64vHF56JxarhFQovnwFic: MC (lời nói mẫu) + biên tập viên (vai trò slide, phải nhớ,
+      đừng nói, câu hỏi hội đồng); chế độ Nghe (đọc to, hai giọng), Tập (từ khoá + đồng hồ + bảng giờ), Hỏi đáp. Giọng
+      tiếng Việt: dùng Microsoft Edge (máy này không có giọng Việt cài sẵn; Edge có 2 giọng trực tuyến).
+- Nguồn: `docs/khoa_luan/slide/kich_ban.md` (lời MC/BTV/hỏi đáp) → `python docs/khoa_luan/slide/build_slides.py
+  --deck-root <thư mục deck> --page-out <html>` dựng lại slide + trang; rồi đăng lại cùng link.
+- [ ] Người dùng: xem deck; sửa lời MC bằng giọng mình trong `kich_ban.md` (ghi nhật ký sửa `but-phap` mục 9); tập theo
+      phòng tập, canh tổng ≤ 14 phút; điền bìa (tên đề tài sau GVHD, họ tên, ngày).
+
+## ▷ 2026-10-31 — xử lý bản thẩm định `docs/notes/review/phan_tich_kltn_theo_bieu_mau_2026-10-31.md`
+
+Đã kiểm 31/10: đúng — demo lệch b (Tab câu ngắn dùng (iii) b = 4, Tab podcast dùng (iv) b = 2: `src/demo/app.py:150`);
+Hình 4.1 còn chữ nháp ("relPE", "không đổi gì", "bổ sung A", P1–P3, "Bảng 3.4" sai số); Hình 3.5, 3.6, 4.2 lệch bảng màu
+/phông/tên với Hình 3.2–3.4 và in chú thích trong ảnh; Hình 4.3 dấu chấm thập phân; danh mục ký hiệu chưa theo bảng chữ
+cái (Mẫu 5 bắt buộc) và có viết tắt ít dùng (AMP 0, DDP 1, SRT 2, ZOH 2, U-WER 2 lần); TLTK [22] thiếu năm, [33] "và cộng
+sự"; câu "chưa đo riêng phần đóng góp của từ ngoại" (3.3.4); tên trường mới trên web Khoa. Chưa kiểm được (PDF nhúng):
+lịch bảo vệ 07–14/12, bỏ đĩa CD, vòng email GVHD → GVPB, thứ tự hồ sơ lưu chiểu. Đã cũ trong bản thẩm định: "chưa có
+slide" (có từ 29/10); 11 câu trùng đã có phân tích độ nhạy + quyết định 19/10.
+
+**Người dùng chốt 31/10:** 11 câu trùng không khai, không loại (ghi ở `data_audit_2026-10-19.md`); tên trường "Trường Đại
+học Công nghệ Kỹ thuật" (TP.HCM); không UML, không sơ đồ triển khai (UML thuộc ngành Phần mềm ứng dụng); mốc nộp chưa có,
+mục tiêu **bản chính thức trước 20/11**.
+
+**AI làm, 0 GPU:**
+- [x] 31/10 Bản gặp thầy `docs/notes/de_cuong_gvhd/bao_cao_gap_thay_2026-10-31.md` (bảng trong/ngoài kênh, đính chính số
+      17/10, phần làm sau 17/10, 4 câu hỏi, kế hoạch) + đề cương cập nhật theo Mẫu 4 và bốn chương
+      `docs/de_cuong/de_cuong_cap_nhat_2026-10-31.md` (bản 16/10 giữ làm lưu trữ).
+- [x] 31/10 Demo: `app.py` dùng (iv), b đọc từ `grid_iv.json`; 25/25 đầu ra trùng `longform.Decoder` (kiểm bằng script,
+      chưa mở giao diện Gradio).
+- [x] 31/10 Hình: 4.1 vẽ lại; 3.5, 3.6, 4.2 đồng bộ bảng màu/phông/tên, điều kiện đo chuyển xuống tên hình; 4.3 chụp lại
+      dấu phẩy; slide bản 17 thay ba ảnh.
+- [x] 31/10 Danh mục ký hiệu theo bảng chữ cái, bỏ AMP, DDP, SRT, ZOH.
+- [x] 31/10 TLTK: nơi, thời gian, trang theo Crossref/PMLR/MLSys; đủ 36/36 PDF; [26] năm 1/2026 (khoá `NVIDIA2026`); [25]
+      bản LDC, câu 3.1.3 sửa thành "dựa trên"; 3.1.4 thêm câu GigaSpeech 2 là tập kiểm thử mù của Parakeet.
+- [x] 31/10 3.3.4: thay câu "chưa đo riêng phần đóng góp của từ ngoại" bằng số đo hai tập.
+- [x] 31/10 Lời cam đoan mẫu (`ket_luan/loi_cam_doan.md`) + Abstract tiếng Anh (cuối `ket_luan/tom_tat.md`).
+- [x] 02/11 Bản Word nháp để ước khối lượng: `python scripts/build_thesis_docx.py` → `docs/khoa_luan/build/`
+      (docx + PDF). 92 trang, thân văn (Mở đầu…Kết luận) 59 trang; 34 công thức đánh số bằng bảng 2 cột; mục lục, danh
+      mục hình/bảng là trường Word; tiền văn số La Mã, thân văn từ 1. **Còn:** bìa thật (`bia.json`, logo), phiếu nhận
+      xét, lời cám ơn, đề cương photo đang là trang giữ chỗ; soát định dạng theo bảng cỡ chữ Mẫu 5 (đang đặt tay: thân 13,
+      chương 14, tên hình/bảng 12 đậm); bảng phụ lục, danh sách chưa soát từng trang.
+- [ ] ~~ĐANG LÀM DỞ (31/10)~~ (ghi chú cũ, giữ để tra): dựng quyển Word Mẫu 5 bằng pandoc. Mới xong phần
+      kiểm: Word 16 chạy qua COM, PyMuPDF, pandoc 3.8.2.1 (có `--lof/--lot`); đã trích từ Mẫu 5 bảng cỡ chữ, mẫu bìa (bảng
+      có viền), phiếu nhận xét. Thử nghiệm: pandoc bỏ `\tag` → đánh số công thức bằng bảng 2 cột không viền (công thức
+      hiển thị trong ô bảng chạy được); danh mục hình/bảng bằng trường `TOC \h \z \t "TenHinh,1"` (dấu phẩy; dấu chấm phẩy
+      không chạy) được Word cập nhật đúng. **Chưa viết** `scripts/build_thesis_docx.py`; kế hoạch ở mục cuối nhật ký
+      Plan.md. Tệp thử chỉ ở scratchpad.
+
+**Người dùng quyết / làm:**
+- [ ] ⛔ Người hiệu đính thứ hai ~30 câu (AI chuẩn bị bộ nghe–gõ mù + script chấm; AI khuyên làm).
+- [ ] Sửa giọng bản gặp thầy + đề cương cập nhật, điền họ tên/MSSV/GVHD, gửi thầy.
+- [ ] Lời cam đoan: điền phạm vi dùng AI thật (khớp Câu 10 `hoi_dap_bao_ve.md`), tên GVHD; Abstract: đọc lại.
+- [ ] Mở PDF thông báo HKI/2026-2027 xác nhận lịch bảo vệ/nộp (AI không đọc được PDF nhúng).
+- [ ] ⛔ Gặp thầy: tên đề tài (thư 08/10), đề cương nào đóng quyển + ký, rubric Mẫu 2 hay rubric Bộ môn, lịch gặp.
+
+**Chỉ người dùng làm:** sửa văn bằng giọng mình (ghi nhật ký sửa `but-phap` mục 9), Câu 10 hỏi đáp, luyện viết tay công
+thức (1.4), (1.17)–(1.20), (2.2)–(2.3), (3.1)–(3.2), quay video demo dự phòng.
+
+## ▷ 2026-10-29 — người dùng giao AI "lọc và chọn"; nội dung quyển đã chốt
+
+Bảng chọn lọc + mọi chỗ treo đã chốt: `docs/khoa_luan/chon_loc_noi_dung_2026-10-29.md`. Ch1–Ch4 không còn ô [CHỌN]/[HÌNH]/[VÍ DỤ].
+
+- [ ] ⛔ GVHD: rubric Mẫu 2 hay CNPM · UML cho 4.3.1 · Mở đầu mục 8 (đề cương nào được ký).
+- [ ] Người dùng: Câu 10 hỏi đáp (dùng AI tới đâu); đọc Ch1–Ch4, tự giải thích được từng đoạn (rubric Khoa).
+- [x] 29/10: Mở đầu, Kết luận, Tóm tắt có nháp (`docs/khoa_luan/mo_dau/`, `ket_luan/`; nguồn + chỗ treo `mo_dau/nguon_mo_dau.md`).
+- [x] 29/10: Phụ lục A–G (`docs/khoa_luan/phu_luc/phu_luc.md`), danh mục tài liệu tham khảo 36 mục theo Mẫu 5
+      (`danh_muc_tai_lieu_tham_khao.md`, kèm bảng đổi khoá → số), danh mục ký hiệu và chữ viết tắt (`danh_muc_ky_hieu.md`).
+- [x] 31/10 Tài liệu tham khảo: đủ 36/36 PDF, số trang/nơi đăng đã kiểm. Còn: người dùng đọc đoạn được trích từng mục; khi
+      sang Word đổi khoá nháp `[Key]` → `[n]` theo bảng.
+- [x] 29/10: slide dựng lại theo sườn 27/10, cùng link https://claude.ai/artifact/XTrMQr4CvYq1WDVwDYUmcQ (17 slide trình bày + 4 dự phòng; sửa #5, #6, #8, #10, #11, #16, #17).
+- [ ] Người dùng: xem slide, điền bìa (tên đề tài sau GVHD, họ tên, ngày), tập nói theo ghi chú ~15 phút; chạy thử demo.
+- [ ] AI tiếp: chuyển quyển sang Word theo Mẫu 5.
+- [ ] ⛔ GVHD: Mở đầu mục 8 giữ/bỏ (theo đề cương được ký).
+
+## ▷ 2026-10-28 — nháp Ch1–Ch4 đã có (`docs/khoa_luan/ch{1,2,3,4}/`), chờ người dùng đọc
 
 - [ ] Người dùng đọc `ch1.md`–`ch4.md`; trả lời chỗ treo ở `nguon_ch{1,2,3,4}.md` mục 1 (mỗi tệp một bảng).
-- [ ] ⛔ BPE 1.000: duyệt câu đề xuất ở Bảng 2.2 ("giá trị thử ban đầu, không dò; giữ để CTC head không đổi") hoặc cho lý do khác.
-- [ ] ⛔ Duyệt/bác 10 sửa chữ của bản rà 23/10 đã áp trong văn Ch3 (`ch3/nguon_ch3.md` mục 3); sửa note gốc theo đó.
+- [x] (chốt 29/10, AI theo ủy quyền) BPE 1.000: duyệt câu đề xuất ở Bảng 2.2 ("giá trị thử ban đầu, không dò; giữ để CTC head không đổi") hoặc cho lý do khác.
+- [x] (chốt 29/10: nhận cả 10) Duyệt/bác 10 sửa chữ của bản rà 23/10 đã áp trong văn Ch3 (`ch3/nguon_ch3.md` mục 3); sửa note gốc theo đó.
 - [ ] Khoá trích dẫn chưa có PDF: Dai2019, Watanabe2018, NVIDIA2025, Ma2024, VietSuperSpeech, NIST1997, Ali2025, BenKish2025,
-      Alabi2026, Laptev2023, Jung2022, Le2021 (+ nguồn shallow fusion cho (1.7)).
+      Alabi2026, Laptev2023, Jung2022, Le2021 (shallow fusion (1.7): [Hannun2014] có PDF 29/10).
 - [ ] Viết tiếp: Mở đầu → Kết luận → Tóm tắt. Hình 1.1, 2.1–2.3, 3.1: có PNG 29/10 (`reports/figures/{kien_truc,clean_test}/`) — người dùng xem; 1.1 giữ hay bỏ.
-- [ ] Ch1: rà độc lập (do tác tử viết). ~~Kiểm ví dụ tách BPE *nghỉ ngơi*~~ xong 29/10: khớp tokenizer thật (`nguon_ch1.md` #5).
+- [x] Ch1: rà độc lập xong 29/10 (`ch1/nguon_ch1.md` "Rà soát 29/10"). ~~Kiểm ví dụ tách BPE *nghỉ ngơi*~~ xong 29/10: khớp tokenizer thật (`nguon_ch1.md` #5).
 - [x] 29/10: CI Conformer PE + LM − Parakeet FT trong kênh = +1,17 [+0,27; +1,99] → văn Ch3 3.3.4, Ch4 4.2, hỏi đáp đã sửa
       thành "kém 1,2 điểm (CI…)"; Hình 3.1 forest plot `reports/figures/clean_test/fig_forest_cap_encoder.png`. Người dùng duyệt câu + hình.
 - [ ] Slide (deck 20/10, giữ link): dựng lại theo sườn chốt 27/10 **sau khi** người dùng duyệt chương. Sửa: #17 "40 ms không phân
@@ -20,7 +222,7 @@ duy nhất cho việc cần làm / đang chặn / đã xong.** Kế hoạch và 
       PE (ablation khác 4 điểm); #5 tiêu đề "Ba cách đặt Mamba"; #6 lý do fp32 (NaN fp16, T4 không bf16), ký hiệu h_t → s_t; #11
       "kiểm trực tiếp Jiang" → "phù hợp", "~4 lần" → "3–4,5 lần"; #10 "ngang Parakeet"; "độ phân giải khung" → theo [CHỌN] 2.
       Thêm: ngoại suy độ dài, bên trong encoder (Δ, M3), ứng dụng + demo, ba điểm mới; forest plot → slide dự phòng.
-- [ ] Docstring lỗi thời `src/models/conformer_relpos_encoder.py` dòng 15–16 (ablation thật là torchaudio) — người dùng quyết sửa.
+- [ ] (Ch1–Ch4 đã rà 29/10.) Docstring lỗi thời `src/models/conformer_relpos_encoder.py` dòng 15–16 (ablation thật là torchaudio) — người dùng quyết sửa.
 
 ## ▶ PHIÊN SAU BẮT ĐẦU Ở ĐÂY (đóng phiên 2026-10-27 ~23:50)
 

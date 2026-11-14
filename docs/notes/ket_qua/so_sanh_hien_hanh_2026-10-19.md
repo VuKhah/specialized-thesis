@@ -128,6 +128,41 @@ chạy 15–16/10; greedy dựng từ top-k trùng greedy GPU 4.422/4.422.
   −0,29]); relPE vs ConExt không phân biệt được. Trên clean-test cả 3 cặp + LM không phân biệt được. Đây là hiệu ứng
   của **hệ thống giải mã** (LM giúp mỗi encoder một khác), không phải kết luận về encoder (kết luận encoder theo greedy).
 
+### B.3c Giải mã dò trên dev + PhoWhisper zero-shot — 19–20/10
+
+**Dò trên dev** (kernel CPU `scripts/kaggle/decode_gs2_cpu/`, B/C/D mỗi tài khoản một encoder; seed 42; 2.010 câu dev chia
+đều 30 nhóm; cổng KenLM trùng LM Python local 200/200 cả 3): lưới 2 LM (Vietcetera; **rộng** = Vietcetera + 4.996.210 câu
+train GigaSpeech 2, bỏ 156 câu trùng dev/test) × lmw {0,4; 0,6; 0,8; 1,0; 1,3} × ws {−1; 0; 1; 2}, rồi mở rộng ws {2,5; 3; 4}
+× lmw {0,8; 1,0; 1,3} vì tối ưu đầu nằm ở mép ws = 2 (58 cấu hình). **Một cấu hình chung theo WER dev tb 3 encoder:
+LM rộng, lmw 1,0, ws 2,0** (dev tb 14,21%; kế tiếp ws 2,5 → 14,23%, lmw 1,3/ws 3 → 14,29%; LM Vietcetera tốt nhất
+15,88%). Output: `reports/results/gs2_eval_2026-10-19/40ms_tune{,_ext}/`, `40ms_tuned/<enc>/test_hyps.tsv`.
+
+| 40 ms, tb 3 seed (test GS2) | greedy | beam+LM cố định | **beam+LM dò dev** | từng seed (42/43/44) |
+|---|---|---|---|---|
+| relPE | 0,2777 | 0,2246 | **0,2050** | 0,2001 / 0,2032 / 0,2116 |
+| ConExt | 0,2790 | 0,2325 | **0,2139** | 0,2141 / 0,2128 / 0,2149 |
+| B1 | 0,2827 | 0,2381 | **0,2201** | 0,2208 / 0,2196 / 0,2200 |
+| PhoWhisper-small zero-shot | **0,1263** [0,1231; 0,1294] | | | |
+| Parakeet-0.6B fine-tune (greedy) | 0,1215 | | | |
+
+- Dò trên dev hạ thêm ~1,8–1,9 điểm so với cấu hình cố định, đều cho cả 3 encoder; còn ~20–22%.
+- Cặp hai tầng (dò dev): B1 − ConExt +0,62 [+0,36; +0,88]; B1 − relPE +1,52 [+0,70; +2,18]; **ConExt − relPE +0,90
+  [+0,05; +1,58]** — cận dưới sát 0, và với cấu hình cố định cặp này "không phân biệt được" → nhạy cấu hình giải mã; như
+  B.3b, đây là kết luận về **hệ thống giải mã**, không phải về encoder (encoder theo greedy: không phân biệt được trừ B1
+  − ConExt sát 0).
+- Mọi hệ train từ đầu vẫn kém PhoWhisper zero-shot và Parakeet fine-tune 8–10 điểm (CI hai tầng xa 0).
+- PhoWhisper-small zero-shot **tốt hơn ngoài kênh** (GS2 12,63% so với clean-test 14,86%) — chiều ngược nhóm train từ đầu;
+  nhất quán với việc dữ liệu train của nó đa nguồn (mục C), còn clean-test là hội thoại một kênh có nhiều từ tiếng Anh
+  (WER từ ngoại của PhoWhisper > 1 trên cả hai tập). Suy luận, chưa kiểm riêng.
+- Kiểm nạp đúng: clean-test kèm của PhoWhisper trùng `final_compare_2026-10-08` 203/203 câu.
+- **Parakeet zero-shot (20/10, E, 22,9′):** GS2 **12,66%** [12,41; 12,89] (clean-test 13,78 → giảm 1,1 ngoài kênh). Kernel
+  D lỗi 2 lần trước đó (cài NeMo giữa tiến trình làm gãy numpy; rồi package `scripts` trong wheel NeMo đè namespace
+  `scripts/` của repo) — đã sửa trong `eval_gs2.py`. Clean-test kèm trùng `final_compare_2026-10-08` 203/203.
+- **Tinh chỉnh vs dùng trực tiếp (Parakeet, bootstrap cặp 30 nhóm):** FT − zs = −0,51 [−0,68; −0,33], FT tốt hơn ở 26/30
+  nhóm (trong kênh −4,35). Tách loại từ (gán tự động): từ Việt 10,48 vs 9,96, **+0,53 [+0,35; +0,69] — FT kém hơn**; từ
+  ngoại 92,4 vs 142,8 (−50,5). Trong kênh từ Việt FT giúp 8,79 → 7,05. → nhãn giả một kênh dạy quy ước chép từ ngoại; thích
+  nghi âm học không chuyển sang kênh khác. Đưa vào `ch3_khung.md` 3.5.2 (RQ3).
+
 ## C. Kiểm dữ liệu train của mô hình pre-train (19/10 tối, trước khi chọn mô hình fine-tune thêm)
 
 Câu hỏi của người dùng: mô hình dự kiến fine-tune có thể đã "thấy" audio VietSuperSpeech/Vietcetera hoặc GigaSpeech 2 không.

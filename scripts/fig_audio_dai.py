@@ -20,9 +20,9 @@ DEFAULT_DIR = Path("reports/results/long_audio_2026-10-27")
 OUT = Path("reports/figures/audio_dai/fig_delta_wer_theo_L.png")
 # (khoá trong results.json, nhãn, màu theo fig_mamba_m3.py)
 MODELS = [
-    ("b1_mamba_40ms", "B1 Mamba", "#1f77b4"),
-    ("conextbimamba_40ms", "ConExtBiMamba", "#2ca02c"),
-    ("conformer_relpe_40ms", "Conformer relPE", "#d62728"),
+    ("b1_mamba_40ms", "B1", "#2a78d6"),  # bảng màu và tên như Hình 3.2–3.4 (`rq2_final_tables.py`)
+    ("conextbimamba_40ms", "ConExtBiMamba", "#eb6834"),
+    ("conformer_relpe_40ms", "Conformer PE", "#1baf7a"),
 ]
 LEVELS = ["seg", "L1", "L5", "all"]
 XLAB = ["đoạn gốc\n(mốc)", "cửa sổ\n≤ 1 phút", "cửa sổ\n≤ 5 phút", "cả chuỗi"]
@@ -52,6 +52,7 @@ def main() -> None:
         raise SystemExit("results.json chưa có ΔWER nào")
     has_perf = any(md["perf_points"] for *_, md in models)
 
+    plt.rcParams["font.family"] = ["Times New Roman", "DejaVu Serif"]  # cùng phông Hình 3.2–3.4; DejaVu bù ký hiệu thiếu
     plt.rcParams.update({"font.size": 10.5, "axes.titlesize": 11.5, "axes.labelsize": 10.5})
     fig = plt.figure(figsize=(12.5, 5.6) if has_perf else (7.5, 5.6))
     fig.patch.set_facecolor("white")
@@ -84,7 +85,7 @@ def main() -> None:
     ax.set_xticks(range(len(LEVELS)), XLAB)
     ax.set_xlim(-0.5, len(LEVELS) - 0.5)
     ax.set_ylabel("ΔWER so với giải mã từng đoạn gốc (điểm %)")
-    ax.set_title("ΔWER khi encoder nhận nguyên cửa sổ dài (greedy, 40 ms ep37)")
+    ax.set_title("ΔWER khi encoder nhận nguyên cửa sổ dài (greedy, 40 ms, epoch 37)")
     ax.yaxis.set_major_formatter(COMMA)
     ax.grid(axis="y", alpha=0.3)
     handles = [Line2D([], [], color=c, marker="o", ms=7, lw=1, label=f"{lab} ({len(md['seeds'])} seed)")
@@ -106,7 +107,7 @@ def main() -> None:
                 if xy:
                     bx.scatter(*zip(*xy), s=14, marker=mk, color=color, alpha=0.65, lw=0, label=label)
         rx.set_ylabel("RAM đỉnh (GB)")
-        rx.set_title("Tài nguyên theo độ dài cửa sổ (mô tả, seed đầu)")
+        rx.set_title("Tài nguyên theo độ dài cửa sổ (một seed, mô tả)")
         tx.set_ylabel("Thời gian xử lý (giây)")
         tx.set_xlabel("Độ dài cửa sổ (phút)")
         rx.tick_params(labelbottom=False)
@@ -119,9 +120,9 @@ def main() -> None:
         conf = next((md for m, *_, md in models if m.startswith("conformer")), None)
         if conf and conf["limit"]["min_skip_mem_duration_s"]:
             for bx in (rx, tx):
-                bx.axvline(conf["limit"]["min_skip_mem_duration_s"] / 60, color="#d62728", ls=":", lw=1)
-            rx.text(conf["limit"]["min_skip_mem_duration_s"] / 60, rx.get_ylim()[1] * 0.97, " Conformer bỏ qua\n từ đây",
-                    color="#d62728", fontsize=8, va="top", ha="left")
+                bx.axvline(conf["limit"]["min_skip_mem_duration_s"] / 60, color="#1baf7a", ls=":", lw=1)
+            rx.text(conf["limit"]["min_skip_mem_duration_s"] / 60, rx.get_ylim()[1] * 0.97, " Conformer PE\n dừng từ đây",
+                    color="#1baf7a", fontsize=8, va="top", ha="left")
 
     # Chú thích: mọi số đọc từ results.json.
     data = d["data"]
@@ -142,8 +143,9 @@ def main() -> None:
     if missing or few:
         notes.append("Chưa đủ dữ liệu: " + "; ".join([f"{m} chưa có" for m in missing] + few) + ".")
     # Căn tay thay tight_layout (không hợp với khung trái trải 2 hàng): chừa đáy cho nhãn trục 2 dòng + chú thích.
-    fig.subplots_adjust(left=0.07 if has_perf else 0.11, right=0.985, top=0.93, bottom=0.13 + 0.032 * len(notes))
-    fig.text(0.01, 0.01, "\n".join(notes), ha="left", va="bottom", fontsize=8.6, color="#444", linespacing=1.5)
+    # Điều kiện đo nằm trong văn và tên hình của khóa luận (Mẫu 5), không in vào ảnh; vẫn in ra màn hình để đối chiếu.
+    fig.subplots_adjust(left=0.07 if has_perf else 0.11, right=0.985, top=0.93, bottom=0.13)
+    print("\n".join(notes))
     a.out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(a.out, dpi=200, bbox_inches="tight", facecolor="white")
 

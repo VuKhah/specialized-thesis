@@ -1,4 +1,4 @@
-"""Hình 3.1 khóa luận: forest plot hiệu WER giữa các cặp encoder trên clean-test (giải mã tham lam), hai khối 10 ms và
+"""Hình 3.1 khóa luận: forest plot hiệu WER giữa các cặp encoder trên clean-test (greedy decoding), hai khối 10 ms và
 40 ms — đúng các cặp của Bảng 3.3. Đọc `results.json` của `src.evaluation.score_clean_test`, không tính lại gì.
 
     python scripts/fig_forest_cleantest.py [--res <results.json>] [--out <png>]
@@ -15,12 +15,13 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.ticker import FuncFormatter
 
-RES = Path("reports/results/clean_test_scored_2026-10-16_chung/results.json")
+# 14/11: thêm seed 43/44 cấu hình 10 ms → cả hai khối là ba seed, bootstrap hai tầng (GVHD 07/11 bắt khối 10 ms một seed).
+RES = Path("reports/results/clean_test_scored_2026-11-14_seed10ms/results.json")
 OUT = Path("reports/figures/clean_test/fig_forest_cap_encoder.png")
 NAME = {"mamba": "B1", "conextbimamba": "ConExtBiMamba", "conformer_relpos": "Conformer PE", "conformer": "Conformer không PE"}
-# 10 ms: một seed, mục `paired` (bootstrap theo video); 40 ms: ba seed, mục `paired_seeds` (hai tầng video × seed).
-PAIRS_10 = [("mamba", "conformer_relpos"), ("mamba", "conextbimamba"), ("conextbimamba", "conformer_relpos"),
-            ("conformer_relpos", "conformer")]
+# Hai khối cùng một kiểu CI: ba seed, mục `paired_seeds` (hai tầng video × seed). Cặp ablation Conformer không PE (một
+# seed, CI khác kiểu) chỉ ở Bảng 3.3, không vẽ — để hình không đặt hai loại khoảng tin cậy cạnh nhau.
+PAIRS_10 = [("mamba", "conformer_relpos"), ("mamba", "conextbimamba"), ("conextbimamba", "conformer_relpos")]
 PAIRS_40 = [("mamba", "conextbimamba"), ("mamba", "conformer_relpos"), ("conextbimamba", "conformer_relpos")]
 
 
@@ -29,12 +30,12 @@ def vn(x: float, nd: int = 2) -> str:
 
 
 def rows(res: dict) -> list[tuple[str, str, float, float, float]]:
-    pd = {(p["a"], p["b"]): p for p in res["paired"]}
     ps = {(p["a"], p["b"]): p for p in res["paired_seeds"] if p["mode"] == "greedy"}
+    p10 = {(p["a"], p["b"]): p for p in res["paired_seeds"] if p["mode"] == "10ms_greedy"}
     out = []
     for a, b in PAIRS_10:
-        p = pd[(f"v2a10_{a}", f"v2a10_{b}")]
-        out.append(("10 ms", f"{NAME[a]} − {NAME[b]}", p["diff"] * 100, p["ci"][0] * 100, p["ci"][1] * 100))
+        p = p10[(a, b)]
+        out.append(("10 ms", f"{NAME[a]} − {NAME[b]}", p["diff"] * 100, p["ci_low"] * 100, p["ci_high"] * 100))
     for a, b in PAIRS_40:
         p = ps[(a, b)]
         out.append(("40 ms", f"{NAME[a]} − {NAME[b]}", p["diff"] * 100, p["ci_low"] * 100, p["ci_high"] * 100))
@@ -49,8 +50,9 @@ def main() -> None:
     a = ap.parse_args()
     data = rows(json.loads(a.res.read_text(encoding="utf-8")))
 
+    plt.rcParams["font.family"] = ["Times New Roman", "DejaVu Serif"]  # cùng phông Hình 3.2–3.4; DejaVu bù ký hiệu thiếu
     plt.rcParams.update({"font.size": 10.5, "axes.labelsize": 10.5})
-    fig, ax = plt.subplots(figsize=(7.6, 3.9))
+    fig, ax = plt.subplots(figsize=(7.6, 3.5))
     # Một hàng trống ngăn hai khối; y giảm dần để hàng đầu Bảng 3.3 nằm trên cùng.
     ys, y = [], 0
     for i, r in enumerate(data):

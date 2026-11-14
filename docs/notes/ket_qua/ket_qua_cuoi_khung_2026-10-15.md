@@ -91,4 +91,5 @@ kèm điều kiện khác (2.000 h pre-train, 600M, subsampling 8×, nhãn giả
 Nhãn giả cho train/val; một người hiệu đính + neo nhãn (số từ gõ mù); 203 câu/29 video; 1 seed ở 10 ms; không dò LR;
 cấu hình 40 ms trộn 4 biến; nhánh 10 ms rẽ từ v1 qua commit khác; Conformer không PE là baseline phi chuẩn; T4 /
 fp16 / khối Mamba fp32; audio ghép nhân tạo cho RQ2; nhóm pre-train khác điều kiện, có thể rò rỉ; tách theo video ≠
-theo người nói; thứ tự quyết định sau khi thấy v1; sự cố thấy WER relPE sớm (13/10).
+theo người nói. ~~Thứ tự quyết định sau khi thấy v1; sự cố thấy WER relPE sớm (13/10)~~ — **bỏ (người dùng 20/10)**:
+các lần chốt với AI là định nghĩa lệnh chạy, không phải thời điểm quyết định nghiên cứu.

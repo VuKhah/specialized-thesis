@@ -38,6 +38,8 @@ MODE = "__MODE__"
 COMMITS = {"40ms": "0090bd75535c980542885aa680a50789b9991630",  # commit train 9 run 40 ms
            "40ms_dev": "0090bd75535c980542885aa680a50789b9991630",
            "10ms": "edd7dd40d8057cf931d259038092a2c0d0d5c64e",  # commit train 4 run 10 ms
+           # Seed 43/44 cấu hình 10 ms (12–14/11, `seed_10ms_quy_tac_2026-11-12.md`): 6 run train ở commit này.
+           "10ms_seeds": "0090bd75535c980542885aa680a50789b9991630",
            "phowhisper": "ecb3d2d538e43708378128831f4eec6a18e2f2b2",  # zero_shot.py như lần chấm clean-test
            "parakeet_zs": "ecb3d2d538e43708378128831f4eec6a18e2f2b2"}
 PRETRAIN = {"phowhisper": ("phowhisper", "load_phowhisper", True, True),  # tên, loader, autocast, chia 2 GPU
@@ -254,9 +256,12 @@ def main_ours(sets: dict, run) -> None:
         ckpts = {f"{p.name[:-len('_ep37.pt')]}_seed42": p for p in find_inputs("kltn-v2a-s4-ep37/**/*_ep37.pt")}
         ckpts.update({m.group(1): p for p in find_inputs("kltn-v2a-s4-seeds-ep37/**/*_ep37.pt")
                       if (m := re.fullmatch(r"(.+_seed\d+)_ep37\.pt", p.name))})
+    elif MODE == "10ms_seeds":
+        ckpts = {m.group(1): p for p in find_inputs("kltn-v2a-10ms-seeds-ep37/**/*_ep37.pt")
+                 if (m := re.fullmatch(r"(.+_seed\d+)_ep37\.pt", p.name))}
     else:
         ckpts = {p.name[:-len("_ep37.pt")]: p for p in find_inputs("kltn-v2a-10ms-ep37/**/*_ep37.pt")}
-    expected = 9 if MODE.startswith("40ms") else 4
+    expected = {"10ms_seeds": 6, "10ms": 4}.get(MODE, 9)
     if len(ckpts) != expected:
         sys.exit(f"LỖI: cần {expected} checkpoint, thấy {sorted(ckpts)}")
     print(f"checkpoint: {sorted(ckpts)}", flush=True)
@@ -264,7 +269,7 @@ def main_ours(sets: dict, run) -> None:
     os.chdir(REPO_DIR)
     results = {}
     jobs = sorted(ckpts.items(), key=lambda kv: (not kv[0].startswith(("mamba", "conextbimamba")), kv[0]))
-    errors = run_queue(jobs, lambda job, gpu: dump_ours(job[0], CONFIGS[MODE.removesuffix("_dev")][re.sub(r"_seed\d+$", "", job[0])],
+    errors = run_queue(jobs, lambda job, gpu: dump_ours(job[0], CONFIGS[MODE.removesuffix("_dev").removesuffix("_seeds")][re.sub(r"_seed\d+$", "", job[0])],
                                                         job[1], gpu, sets, results, MODE.startswith("40ms")))
     write_outputs(results, errors, {})  # ghi ngay: NeMo cài sau có thể làm hỏng môi trường
     extra = {}

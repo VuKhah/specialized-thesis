@@ -16,16 +16,17 @@ import matplotlib.pyplot as plt
 SRC = Path("reports/results/mamba_blackbox_2026-10-27/m3.csv")
 OUT = Path("reports/figures/mamba_blackbox/fig_c_m3_theo_lop.png")
 STYLE = {  # (encoder, chiều) → (nhãn, màu, kiểu nét)
-    ("B1", "xuoi"): ("B1 xuôi", "#1f77b4", "-"),
-    ("B1", "nguoc"): ("B1 ngược", "#1f77b4", "--"),
-    ("ConExt", "xuoi"): ("ConExtBiMamba xuôi", "#2ca02c", "-"),
-    ("ConExt", "nguoc"): ("ConExtBiMamba ngược", "#2ca02c", "--"),
-    ("Conformer", "hai_chieu"): ("Conformer PE", "#d62728", "-"),
+    ("B1", "xuoi"): ("B1 xuôi", "#2a78d6", "-"),
+    ("B1", "nguoc"): ("B1 ngược", "#2a78d6", "--"),
+    ("ConExt", "xuoi"): ("ConExtBiMamba xuôi", "#eb6834", "-"),
+    ("ConExt", "nguoc"): ("ConExtBiMamba ngược", "#eb6834", "--"),
+    ("Conformer", "hai_chieu"): ("Conformer PE", "#1baf7a", "-"),
 }
 
 
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
+    plt.rcParams["font.family"] = ["Times New Roman", "DejaVu Serif"]  # cùng phông Hình 3.2–3.4; DejaVu bù ký hiệu thiếu
     series = defaultdict(list)
     for r in csv.DictReader(open(SRC, encoding="utf-8")):
         enc = next(k for k in ("B1", "ConExt", "Conformer") if r["encoder"].startswith(k))
@@ -49,7 +50,7 @@ def main() -> None:
     axes[0].legend(fontsize=8)
     fig.tight_layout()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(OUT, dpi=150)
+    fig.savefig(OUT, dpi=200)
     print("ghi", OUT)
 
 

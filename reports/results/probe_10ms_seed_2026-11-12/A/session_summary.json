@@ -1,0 +1,41 @@
+{
+  "experiment": "probe_v2a_mamba_seed43",
+  "session": 1,
+  "config": "configs/v2a/model_mamba.yaml",
+  "extra_args": [
+    "--seed",
+    "43",
+    "--experiment_name",
+    "probe_v2a_mamba_seed43"
+  ],
+  "branch_from": null,
+  "branch_args": [],
+  "run": {
+    "commit": "0090bd75535c980542885aa680a50789b9991630",
+    "python": "3.13.15",
+    "torch": "2.11.0+cu128",
+    "cuda": "12.8",
+    "cudnn": 91900,
+    "torchaudio": "2.11.0+cu128",
+    "mamba_ssm": "2.3.1",
+    "causal_conv1d": "1.5.4",
+    "gpus": [
+      "Tesla T4, 580.178.04, 15360 MiB",
+      "Tesla T4, 580.178.04, 15360 MiB"
+    ],
+    "cpu_count": 4
+  },
+  "returncode": 0,
+  "epochs_target": 38,
+  "epochs_done": 0,
+  "latest": {
+    "epoch": 0,
+    "step_in_epoch": 1260,
+    "global_step": 1260,
+    "best_wer": Infinity
+  },
+  "finished": false,
+  "setup_minutes": 5.109196404616038,
+  "kernel_minutes": 20.994401315848034,
+  "last_metrics": null
+}

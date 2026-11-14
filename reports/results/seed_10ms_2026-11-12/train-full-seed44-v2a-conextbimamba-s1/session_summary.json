@@ -1,0 +1,66 @@
+{
+  "experiment": "v2a_conextbimamba_seed44",
+  "session": 1,
+  "config": "configs/v2a/model_conextbimamba.yaml",
+  "extra_args": [
+    "--seed",
+    "44",
+    "--experiment_name",
+    "v2a_conextbimamba_seed44"
+  ],
+  "branch_from": null,
+  "branch_args": [],
+  "run": {
+    "commit": "0090bd75535c980542885aa680a50789b9991630",
+    "python": "3.13.15",
+    "torch": "2.11.0+cu128",
+    "cuda": "12.8",
+    "cudnn": 91900,
+    "torchaudio": "2.11.0+cu128",
+    "mamba_ssm": "2.3.1",
+    "causal_conv1d": "1.5.4",
+    "gpus": [
+      "Tesla T4, 580.178.04, 15360 MiB",
+      "Tesla T4, 580.178.04, 15360 MiB"
+    ],
+    "cpu_count": 4
+  },
+  "returncode": 0,
+  "epochs_target": 38,
+  "epochs_done": 24,
+  "latest": {
+    "epoch": 24,
+    "step_in_epoch": 2462,
+    "global_step": 70646,
+    "best_wer": 0.20989534692634204
+  },
+  "finished": false,
+  "setup_minutes": 6.941901989777883,
+  "kernel_minutes": 510.76120524406434,
+  "last_metrics": {
+    "epoch": 23,
+    "global_step": 68184,
+    "encoder_params": 12241536,
+    "n_train": 45442,
+    "world_size": 2,
+    "global_batch": 16,
+    "train_loss": 2.2074743381313606,
+    "steps": 2841,
+    "nonfinite_loss_steps": 0,
+    "amp_skipped_steps": 1,
+    "grad_norm_mean": 3.6906332956233494,
+    "grad_norm_max": 46.76543426513672,
+    "s_per_step": 0.4018171059334207,
+    "peak_vram_gib": 3.128171920776367,
+    "lr": 0.0003,
+    "resumed_mid_epoch": false,
+    "wer_val": 0.20989534692634204,
+    "loss_val": 0.8345407859899512,
+    "eval_seconds_val": 38.31524610519409,
+    "wer_val_unseen": 0.20528997816064062,
+    "loss_val_unseen": 0.8193435116647209,
+    "eval_seconds_val_unseen": 22.962158203125,
+    "wall_seconds_total": 29189.162419080734,
+    "epoch_end_utc": "2026-11-12T23:33:05Z"
+  }
+}

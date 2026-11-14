@@ -26,9 +26,12 @@ PLAN = {  # chế độ → (tài khoản, dataset của chính tài khoản đ�
              ["finetune-parakeet-main"]),
     "40ms_dev": ("A", ["mamba-wheels-v2", "kltn-v2a-s4-ep37", "kltn-v2a-s4-seeds-ep37", "gs2-vi-dev"], []),
     "10ms": ("A", ["mamba-wheels-v2", "kltn-v2a-10ms-ep37", "gs2-vi-test"], []),  # B: tạo dataset 403 (19/10)
+    "10ms_seeds": ("A", ["mamba-wheels-v2", "kltn-v2a-10ms-seeds-ep37", "gs2-vi-test"], []),  # seed 43/44 (14/11)
     "phowhisper": ("C", ["gs2-vi-test"], []),
     "parakeet_zs": ("D", ["gs2-vi-test"], []),
 }
+# 12/11: image GPU mặc định lên torch cu130 → wheel mamba (cu128) không import được; ghim image các run train.
+from train_full.launch import PINNED_IMAGE  # noqa: E402
 WHEELS_OWNER = "A"  # mamba-wheels-v2 của A, đã chia sẻ cho B và C
 
 
@@ -54,7 +57,7 @@ def main() -> None:
         "id": f"{user}/{slug}", "title": slug, "code_file": "eval_gs2.py", "language": "python",
         "kernel_type": "script", "is_private": "true", "enable_gpu": "true", "enable_internet": "true",
         "machine_shape": "NvidiaTeslaT4", "dataset_sources": sources, "competition_sources": [],
-        "kernel_sources": [f"{user}/{k}" for k in kernels]}, indent=2), encoding="utf-8")
+        "kernel_sources": [f"{user}/{k}" for k in kernels], "docker_image": PINNED_IMAGE}, indent=2), encoding="utf-8")
     print(f"{args.mode}: tài khoản {account}, {len(sources)} dataset, {len(kernels)} kernel nguồn → {out}")
     if args.push:
         env = accounts.env(account)

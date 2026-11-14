@@ -42,6 +42,12 @@ SEED_MODELS = [("conformer_relpos", "Conformer relPE"), ("mamba", "B1 Mamba"), (
 SEEDS = (43, 44)
 # Kernel `scripts/kaggle/dump_greedy_10ms/` (16/10): 4 checkpoint ep37 10 ms + Parakeet fine-tune, khoá "clean_test|split:index".
 HYP_10MS = Path("reports/results/dump_greedy_10ms_2026-10-16/greedy.json")
+# Seed 43/44 cấu hình 10 ms (người dùng chốt 12/11; quy tắc `docs/notes/ket_qua/seed_10ms_quy_tac_2026-11-12.md`): kernel
+# `eval_gs2 --mode 10ms_seeds`, khoá "clean_test|split:index"; cột v2a10_<mô hình>_seed<N>. Có file này thì ghi ra thư mục
+# mới (OUT_10MS_SEEDS) — giữ nguyên lần chấm chung 16/10 để truy vết; mọi cột cũ tính lại bằng đúng code này nên trùng số.
+HYP_10MS_SEEDS = Path("reports/results/gs2_eval_2026-10-19/10ms_seeds/greedy.json")
+SEED_MODELS_10MS = [("conformer_relpos", "Conformer relPE"), ("mamba", "B1 Mamba"), ("conextbimamba", "ConExtBiMamba")]
+OUT_10MS_SEEDS = Path("reports/results/clean_test_scored_2026-11-14_seed10ms")
 # Lần chấm chung duy nhất (đủ 9 run 40 ms + 4 checkpoint 10 ms + Parakeet FT, có canon_tone); thư mục `_2026-10-16`
 # không hậu tố là lần chấm 10 ms sáng 16/10, giữ nguyên để đối chiếu.
 OUT = Path("reports/results/clean_test_scored_2026-10-16_chung")
@@ -217,6 +223,14 @@ def load_hypotheses():
             set_name, sent = key.split("|", 1)
             if set_name == "clean_test":
                 hyps[sent][f"v2a10_{model}"] = hyp
+    if HYP_10MS_SEEDS.exists():
+        for model, greedy in json.loads(HYP_10MS_SEEDS.read_text(encoding="utf-8")).items():
+            for key, hyp in greedy.items():
+                set_name, sent = key.split("|", 1)
+                if set_name == "clean_test":
+                    hyps[sent][f"v2a10_{model}"] = hyp
+        systems += [(f"v2a10_{m}_seed{sd}", f"{name} 10 ms ep37 seed {sd}", "train từ đầu 10 ms")
+                    for m, name in SEED_MODELS_10MS for sd in SEEDS]
     return samples, tags, alt, hyps, systems
 
 
@@ -282,14 +296,23 @@ def main() -> None:
             r = two_level_bootstrap(np.stack([results[c]["_ev"] for c in cols[a]]),
                                     np.stack([results[c]["_ev"] for c in cols[b]]), results[cols[a][0]]["_wv"])
             paired_seeds.append({"mode": mode, "a": a, "b": b, "seeds_a": cols[a], "seeds_b": cols[b], **r})
+    # 10 ms nhiều seed (quy tắc 12/11 mục 2 điều 3): cùng thủ tục hai tầng; seed 42 là cột v2a10_<mô hình>.
+    cols10 = {m: [c for c in [f"v2a10_{m}"] + [f"v2a10_{m}_seed{sd}" for sd in SEEDS] if c in results]
+              for m, _ in SEED_MODELS_10MS}
+    if min(len(v) for v in cols10.values()) == 1 + len(SEEDS):
+        for a, b in [("mamba", "conextbimamba"), ("mamba", "conformer_relpos"), ("conextbimamba", "conformer_relpos")]:
+            r = two_level_bootstrap(np.stack([results[c]["_ev"] for c in cols10[a]]),
+                                    np.stack([results[c]["_ev"] for c in cols10[b]]), results[cols10[a][0]]["_wv"])
+            paired_seeds.append({"mode": "10ms_greedy", "a": a, "b": b, "seeds_a": cols10[a], "seeds_b": cols10[b], **r})
+    out = OUT_10MS_SEEDS if HYP_10MS_SEEDS.exists() else OUT
 
-    OUT.mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     clean = {k: {kk: vv for kk, vv in v.items() if not kk.startswith("_")} for k, v in results.items()}
     meta = {"n_sentences": len(samples), "n_videos": len(videos), "fillers": sorted(FILLERS),
             "fragments": sorted(FRAGMENTS), "alt_spellings": str(ALT), "ours_visible_from": OURS_VISIBLE_FROM}
-    (OUT / "results.json").write_text(json.dumps({"meta": meta, "systems": clean, "paired": paired, "paired_seeds": paired_seeds}, ensure_ascii=False,
+    (out / "results.json").write_text(json.dumps({"meta": meta, "systems": clean, "paired": paired, "paired_seeds": paired_seeds}, ensure_ascii=False,
                                                  indent=2, default=float), encoding="utf-8")
-    with (OUT / "per_sentence.tsv").open("w", encoding="utf-8", newline="") as f:
+    with (out / "per_sentence.tsv").open("w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, list(per_sent[0]), delimiter="\t"); w.writeheader(); w.writerows(per_sent)
 
     r0 = next(iter(results.values()))
@@ -305,7 +328,7 @@ def main() -> None:
         print(f"  {p['a']} − {p['b']}: {p['diff']:+.4f} [{p['ci'][0]:+.4f}; {p['ci'][1]:+.4f}]")
 
     if paired_seeds:
-        print("40 ms nhiều seed — bootstrap hai tầng video × seed (A − B, CI 95%; trung bình ± sd từng mô hình):")
+        print("Nhiều seed — bootstrap hai tầng video × seed (A − B, CI 95%; trung bình ± sd từng mô hình):")
         for p in paired_seeds:
             print(f"  [{p['mode']}] {p['a']} {p['wer_a_mean']:.4f}±{p['wer_a_sd']:.4f} − {p['b']} "
                   f"{p['wer_b_mean']:.4f}±{p['wer_b_sd']:.4f}: {p['diff']:+.4f} [{p['ci_low']:+.4f}; {p['ci_high']:+.4f}]"

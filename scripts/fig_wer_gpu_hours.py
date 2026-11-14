@@ -40,13 +40,22 @@ RUNS_10 = {  # encoder → các đoạn nối theo thứ tự (v1 rồi nhánh p
 }
 
 
-def read_metrics(run_dir):
-    (path,) = (TRAIN / run_dir).glob("checkpoints/*/metrics.jsonl")
+TRAIN_SEEDS_10 = Path("reports/results/seed_10ms_2026-11-12")
+SEEDS_10 = {"mamba": ("v2a-mamba", 3), "conextbimamba": ("v2a-conextbimamba", 2),
+            "conformer_relpos": ("v2a-conformer-relpos", 3)}  # encoder → (model launch, phiên cuối)
+
+
+def read_metrics(run_dir, root=TRAIN):
+    (path,) = (root / run_dir).glob("checkpoints/*/metrics.jsonl")
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
-def curve(parts):
-    rows = [r for p in parts for r in read_metrics(p)]
+def curve_path(run_dir):
+    return curve([run_dir], root=Path("."))
+
+
+def curve(parts, root=TRAIN):
+    rows = [r for p in parts for r in read_metrics(p, root)]
     epochs = [r["epoch"] for r in rows]
     assert epochs == list(range(38)), (parts, epochs)  # nối đúng 0–37, không trùng/thiếu epoch
     walls = [r["wall_seconds_total"] for r in rows]
@@ -77,15 +86,24 @@ def main():
             ends[0].append((e, pts[-1]))
     for e, parts in RUNS_10.items():
         pts = curve(parts)
-        draw(axes[1], pts, e, 1.0)
+        draw(axes[1], pts, e, 0.8)
         rows_out += [{"config": "10 ms", "encoder": ENC[e][0], "seed": 42, "epoch": ep,
                       "gpu_h": round(h, 4), "wer_val_unseen": round(w / 100, 6)} for ep, h, w in pts]
         ends[1].append((e, pts[-1]))
         if len(parts) > 1:  # đánh dấu chỗ rẽ nhánh (commit khác, RNG khác — khai ở Bảng 3.6)
             b = pts[DECAY_FROM - 1]
             axes[1].plot(b[1], b[2], "o", ms=4, mfc="white", mec=ENC[e][1], mew=1.0, zorder=4)
+    # Seed 43/44 ở 10 ms (12–14/11): train từ đầu một mạch; metrics.jsonl của phiên cuối đã gộp mọi epoch.
+    for e, (model, sess) in SEEDS_10.items():
+        for seed in (43, 44):
+            pts = curve_path(TRAIN_SEEDS_10 / f"train-full-seed{seed}-{model}-s{sess}")
+            draw(axes[1], pts, e, 0.8)
+            rows_out += [{"config": "10 ms", "encoder": ENC[e][0], "seed": seed, "epoch": ep,
+                          "gpu_h": round(h, 4), "wer_val_unseen": round(w / 100, 6)} for ep, h, w in pts]
+            ends[1].append((e, pts[-1]))
 
-    for i, (ax, title) in enumerate(zip(axes, ("(a) 40 ms, 3 seed (42/43/44)", "(b) 10 ms, 1 seed"))):
+    for i, (ax, title) in enumerate(zip(axes, ("(a) 40 ms, 3 seed (42/43/44)",
+                                               "(b) 10 ms, 3 seed (Conformer không PE: 1 seed)"))):
         style(ax)
         ax.set_ylim(10, Y_MAX)
         ax.set_xlim(0, None)

@@ -29,6 +29,10 @@ TSV = Path("data/raw/gigaspeech2/data/vi/test.tsv")  # gitignore — dữ liệu
 RES = Path("reports/results/gs2_eval_2026-10-19")
 CLEAN = Path("reports/results/clean_test_scored_2026-10-16_chung/results.json")
 OUT = Path("reports/results/gs2_scored_2026-10-19")
+# Seed 43/44 cấu hình 10 ms (quy tắc `seed_10ms_quy_tac_2026-11-12.md`): có output thì ghi thư mục mới, giữ bản 19/10.
+SEEDS_10MS = RES / "10ms_seeds/greedy.json"
+OUT_10MS_SEEDS = Path("reports/results/gs2_scored_2026-11-14_seed10ms")
+CLEAN_10MS_SEEDS = Path("reports/results/clean_test_scored_2026-11-14_seed10ms/results.json")
 ENC = {"conformer_relpos": "Conformer relPE", "mamba": "B1 Mamba", "conextbimamba": "ConExtBiMamba",
        "conformer": "Conformer không PE (ablation)"}
 
@@ -44,6 +48,9 @@ def load_systems() -> dict[str, tuple[str, str, dict]]:
                 out[col] = (name, group, {k.split("|", 1)[1]: v for k, v in hyps.items() if k.startswith("gs2_test|")})
 
     def r10(m):
+        if "_seed" in m:
+            enc, seed = m.rsplit("_seed", 1)
+            return f"v2a10_{m}", f"{ENC[enc]} 10 ms ep37 seed {seed}", "train từ đầu 10 ms"
         return f"v2a10_{m}", f"{ENC[m]} 10 ms ep37", "train từ đầu 10 ms"
 
     def r40(m):
@@ -58,6 +65,7 @@ def load_systems() -> dict[str, tuple[str, str, dict]]:
                 "parakeet_fp32": ("raw_parakeet_fp32", "Parakeet-CTC-0.6B-vi zero-shot", "pre-train")}[m]
 
     from_greedy(RES / "10ms/greedy.json", r10)
+    from_greedy(SEEDS_10MS, r10)
     from_greedy(RES / "40ms/greedy.json", r40)
     for sub in ("phowhisper", "parakeet_zs"):
         from_greedy(RES / sub / "greedy.json", rpre)
@@ -137,6 +145,16 @@ def main() -> None:
             paired.append({"mode": mode, "a": a, "b": b, **{k: r[k] for k in ("wer_a_mean", "wer_a_sd", "wer_b_mean",
                                                                                 "diff", "ci_low", "ci_high")}})
 
+    # 10 ms 3 seed (12/11): hai tầng nhóm × seed, như 40 ms; seed 42 là cột v2a10_<mô hình>.
+    cols10 = {m: [c for c in (f"v2a10_{m}", f"v2a10_{m}_seed43", f"v2a10_{m}_seed44") if c in results]
+              for m in ("mamba", "conextbimamba", "conformer_relpos")}
+    if min(map(len, cols10.values())) == 3:
+        for a, b in (("mamba", "conextbimamba"), ("mamba", "conformer_relpos"), ("conextbimamba", "conformer_relpos")):
+            r = two_level_bootstrap(np.stack([results[c]["_ev"] for c in cols10[a]]),
+                                    np.stack([results[c]["_ev"] for c in cols10[b]]), results[cols10[a][0]]["_wv"])
+            paired.append({"mode": "10ms_3seed", "a": a, "b": b, **{k: r[k] for k in (
+                "wer_a_mean", "wer_a_sd", "wer_b_mean", "diff", "ci_low", "ci_high")}})
+
     # 10 ms (1 seed): bootstrap cặp theo nhóm, cùng mẫu lấy lại như clean-test.
     idx = np.random.default_rng(42).integers(0, len(groups), size=(10_000, len(groups)))
     for a, b in (("v2a10_mamba", "v2a10_conformer_relpos"), ("v2a10_conextbimamba", "v2a10_conformer_relpos"),
@@ -148,13 +166,15 @@ def main() -> None:
                            "wer_b_mean": rb["wer"], "diff": ra["wer"] - rb["wer"],
                            "ci_low": float(np.quantile(d, 0.025)), "ci_high": float(np.quantile(d, 0.975))})
 
-    clean = json.loads(CLEAN.read_text(encoding="utf-8"))["systems"] if CLEAN.exists() else {}
-    OUT.mkdir(parents=True, exist_ok=True)
+    seeds10 = SEEDS_10MS.exists()
+    out_dir, clean_path = (OUT_10MS_SEEDS, CLEAN_10MS_SEEDS) if seeds10 else (OUT, CLEAN)
+    clean = json.loads(clean_path.read_text(encoding="utf-8"))["systems"] if clean_path.exists() else {}
+    out_dir.mkdir(parents=True, exist_ok=True)
     out = {"meta": {"n_sentences": len(keys), "n_groups": len(groups), "rules": "so_sanh_hien_hanh_2026-10-19.md B.2"},
            "systems": {k: {kk: vv for kk, vv in v.items() if not kk.startswith("_")} for k, v in results.items()},
            "paired_40ms_3seed": paired}
-    (OUT / "results.json").write_text(json.dumps(out, ensure_ascii=False, indent=1, default=float), encoding="utf-8")
-    with (OUT / "per_sentence.tsv").open("w", encoding="utf-8", newline="") as f:
+    (out_dir / "results.json").write_text(json.dumps(out, ensure_ascii=False, indent=1, default=float), encoding="utf-8")
+    with (out_dir / "per_sentence.tsv").open("w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, delimiter="\t")
         w.writerow(["system", "key", "err_vi", "err_fx", "words_vi", "words_fx"])
         w.writerows(per_sentence)
@@ -171,7 +191,7 @@ def main() -> None:
         verdict = "thấp hơn" if p["ci_high"] < 0 else "cao hơn" if p["ci_low"] > 0 else "không phân biệt được"
         print(f"[{p['mode']}] {p['a']} vs {p['b']}: {p['wer_a_mean']:.4f} vs {p['wer_b_mean']:.4f}  Δ {p['diff']:+.4f} "
               f"[{p['ci_low']:+.4f}; {p['ci_high']:+.4f}]  {verdict}")
-    print(f"→ {OUT}")
+    print(f"→ {out_dir}")
 
 
 if __name__ == "__main__":

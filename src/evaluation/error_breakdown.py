@@ -24,8 +24,10 @@ from src.evaluation import score_clean_test as sct
 from src.evaluation.error_analysis import classify_substitution
 from src.evaluation.vi_syllable import ONSETS, RHYMES, is_valid_syllable, sticky_words, strip_tone
 
-RESULTS = sct.OUT / "results.json"
-OUT_DIR = Path("reports/results/error_analysis/clean_test_2026-10-16")
+# Có seed 43/44 cấu hình 10 ms (12–14/11) thì hàng 10 ms gộp 3 seed như 40 ms và ghi thư mục mới; bản 16/10 giữ nguyên.
+SEEDS_10MS = sct.HYP_10MS_SEEDS.exists()
+RESULTS = (sct.OUT_10MS_SEEDS if SEEDS_10MS else sct.OUT) / "results.json"
+OUT_DIR = Path("reports/results/error_analysis/" + ("clean_test_2026-11-14_seed10ms" if SEEDS_10MS else "clean_test_2026-10-16"))
 TONE_NAMES = {"̀": "huyền", "́": "sắc", "̉": "hỏi", "̃": "ngã", "̣": "nặng"}
 _ONSET_LIST = sorted(ONSETS.split("|"), key=len, reverse=True) + [""]
 _RHYME_SET = set(RHYMES)
@@ -57,10 +59,11 @@ METRICS = {
 
 # Hàng của bảng: (khoá, tên, nhóm trình bày, các cột hệ thống — nhiều cột = các seed, gộp trung bình ± sd).
 SEED_COLS = lambda m, mode: [f"v2a_{m}_{mode}", f"v2a_{m}_seed43_{mode}", f"v2a_{m}_seed44_{mode}"]  # noqa: E731
+SEED_COLS_10 = lambda m: [f"v2a10_{m}"] + ([f"v2a10_{m}_seed43", f"v2a10_{m}_seed44"] if SEEDS_10MS else [])  # noqa: E731
 ROWS = [
-    ("10ms_relpe", "Conformer relPE", "10ms", ["v2a10_conformer_relpos"]),
-    ("10ms_b1", "B1 Mamba", "10ms", ["v2a10_mamba"]),
-    ("10ms_conext", "ConExtBiMamba", "10ms", ["v2a10_conextbimamba"]),
+    ("10ms_relpe", "Conformer relPE", "10ms", SEED_COLS_10("conformer_relpos")),
+    ("10ms_b1", "B1 Mamba", "10ms", SEED_COLS_10("mamba")),
+    ("10ms_conext", "ConExtBiMamba", "10ms", SEED_COLS_10("conextbimamba")),
     ("10ms_nope", "Conformer không PE (ablation)", "10ms", ["v2a10_conformer"]),
     ("40ms_relpe", "Conformer relPE", "40ms", SEED_COLS("conformer_relpos", "greedy")),
     ("40ms_b1", "B1 Mamba", "40ms", SEED_COLS("mamba", "greedy")),
@@ -77,7 +80,8 @@ ROWS = [
     ("v1_conext", "ConExtBiMamba v1 ep28", "v1", ["raw_conextbimamba"]),
 ]
 SECTIONS = {
-    "10ms": "Train từ đầu, cấu hình 10 ms, ep37, 1 seed, greedy",
+    "10ms": ("Train từ đầu, cấu hình 10 ms, ep37, 3 seed (tb ± sd; Conformer không PE 1 seed), greedy" if SEEDS_10MS
+             else "Train từ đầu, cấu hình 10 ms, ep37, 1 seed, greedy"),
     "40ms": "Train từ đầu, cấu hình 40 ms, ep37, 3 seed (tb ± sd), greedy — bảng chính",
     "40lm": "Train từ đầu, cấu hình 40 ms, ep37, 3 seed (tb ± sd), beam 10 + từ điển + LM 3-gram — bảng phụ",
     "pretrain": "Nhóm pre-train (mốc tham chiếu, khác điều kiện, không xếp hạng chung)",

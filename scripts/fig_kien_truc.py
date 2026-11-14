@@ -100,7 +100,7 @@ def fig_pipeline(out: Path) -> None:
     box(ax, 3.4, y1, 3.0, h, "Đổi tốc độ\n0,9 / 1,0 / 1,1", ls=":")
     box(ax, 7.2, y1, 3.6, h, "Log-mel 80 chiều\n+ CMVN toàn cục")
     box(ax, 11.6, y1, 2.8, h, "SpecAugment", ls=":")
-    box(ax, 15.2, y1, 4.4, h, "Lấy mẫu xuống 4×\n(hai Conv2d bước 2)", ls="--")
+    box(ax, 15.2, y1, 4.4, h, "Subsampling 4×\n(hai Conv2d bước 2)", ls="--")
     ax.text(17.4, y1 + h + 0.25, "chỉ cấu hình 40 ms", ha="center", fontsize=8.5, color=MUTED, style="italic")
     ax.text(8.9, y1 + h + 0.25, "nét chấm: chỉ khi huấn luyện", ha="center", fontsize=8.5, color=MUTED, style="italic")
     for a, b in [(2.6, 3.4), (6.4, 7.2), (10.8, 11.6), (14.4, 15.2)]:
@@ -115,7 +115,7 @@ def fig_pipeline(out: Path) -> None:
     arrow(ax, (6.8, y2 + h / 2), (8.0, y2 + h / 2))
     ax.text(7.4, y2 - 0.35, "[T′, 256]", ha="center", fontsize=8.5, color=MUTED)
     box(ax, 14.0, y2 + 0.85, 5.6, 1.15, "Hàm mất mát CTC\n(huấn luyện)", fs=9)
-    box(ax, 14.0, y2 - 0.75, 5.6, 1.15, "Giải mã tham lam / beam + LM\n(suy luận)", fs=9)
+    box(ax, 14.0, y2 - 0.75, 5.6, 1.15, "Greedy / beam + LM\n(suy luận)", fs=9)
     arrow(ax, (12.4, y2 + h / 2), (14.0, y2 + 1.42))
     arrow(ax, (12.4, y2 + h / 2), (14.0, y2 - 0.17))
     ax.text(12.9, y2 - 0.35, "[T′, 1.001]", ha="center", fontsize=8.5, color=MUTED)
@@ -203,6 +203,7 @@ def main() -> None:
     ap.add_argument("--out", type=Path, default=OUT)
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
+    plt.rcParams["font.family"] = ["Times New Roman", "DejaVu Serif", "DejaVu Sans"]  # cùng phông Hình 3.2–3.4; DejaVu bù ký hiệu thiếu
     plt.rcParams.update({"font.size": 10})
     fig_ctc(a.out); fig_pipeline(a.out); fig_bimamba(a.out); fig_layers(a.out)
     print(f"đã ghi 4 hình vào {a.out}")

@@ -1,0 +1,66 @@
+{
+  "experiment": "v2a_conformer_relpos_seed44",
+  "session": 1,
+  "config": "configs/v2a/model_conformer_relpos.yaml",
+  "extra_args": [
+    "--seed",
+    "44",
+    "--experiment_name",
+    "v2a_conformer_relpos_seed44"
+  ],
+  "branch_from": null,
+  "branch_args": [],
+  "run": {
+    "commit": "0090bd75535c980542885aa680a50789b9991630",
+    "python": "3.13.15",
+    "torch": "2.11.0+cu128",
+    "cuda": "12.8",
+    "cudnn": 91900,
+    "torchaudio": "2.11.0+cu128",
+    "mamba_ssm": "2.3.1",
+    "causal_conv1d": "1.5.4",
+    "gpus": [
+      "Tesla T4, 580.178.04, 15360 MiB",
+      "Tesla T4, 580.178.04, 15360 MiB"
+    ],
+    "cpu_count": 4
+  },
+  "returncode": 0,
+  "epochs_target": 38,
+  "epochs_done": 17,
+  "latest": {
+    "epoch": 17,
+    "step_in_epoch": 561,
+    "global_step": 48858,
+    "best_wer": 0.22525061024245363
+  },
+  "finished": false,
+  "setup_minutes": 6.662346824010213,
+  "kernel_minutes": 510.58757894039155,
+  "last_metrics": {
+    "epoch": 16,
+    "global_step": 48297,
+    "encoder_params": 12732672,
+    "n_train": 45442,
+    "world_size": 2,
+    "global_batch": 16,
+    "train_loss": 2.262030188213222,
+    "steps": 2841,
+    "nonfinite_loss_steps": 0,
+    "amp_skipped_steps": 1,
+    "grad_norm_mean": 3.4206212394254307,
+    "grad_norm_max": 26.213117599487305,
+    "s_per_step": 0.5723039884879445,
+    "peak_vram_gib": 5.092896461486816,
+    "lr": 0.0003,
+    "resumed_mid_epoch": false,
+    "wer_val": 0.22525061024245363,
+    "loss_val": 0.8660968389380631,
+    "eval_seconds_val": 73.1431450843811,
+    "wer_val_unseen": 0.22159286836358064,
+    "loss_val_unseen": 0.8580115995942378,
+    "eval_seconds_val_unseen": 46.14284038543701,
+    "wall_seconds_total": 29856.725935935974,
+    "epoch_end_utc": "2026-11-12T23:51:20Z"
+  }
+}

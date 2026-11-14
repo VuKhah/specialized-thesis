@@ -289,10 +289,10 @@ def fig_tradeoff(curves, wer, summary):
                 ax.scatter([x + d for d in (-0.9, 0.0, 0.9)], [100 * wer[c]["wer"] for c in cols], s=7,
                            color=color, alpha=0.55, linewidths=0, zorder=2)
             pts.append((x, m, f"{lab} {cfg}"))
-    for key, lab in (("raw_parakeet_fp32", "Parakeet 0,6B zero-shot"), ("v2a10_parakeet_ft", "Parakeet 0,6B fine-tune")):
+    for key, lab in (("raw_parakeet_fp32", "Parakeet 0,6B dùng trực tiếp"), ("v2a10_parakeet_ft", "Parakeet 0,6B tinh chỉnh")):
         y = 100 * wer[key]["wer"]
         ax.axhline(y, color=GRAY, lw=0.8, ls="--", zorder=1)
-        ax.text(0.5, y + 0.2, f"{lab} — tham chiếu, khác điều kiện", fontsize=6.5, color=INK2, ha="left", va="bottom")
+        ax.text(0.5, y + 0.2, f"{lab} (tham chiếu, khác điều kiện)", fontsize=6.5, color=INK2, ha="left", va="bottom")
     offsets = {"B1 40 ms": (14, -7), "ConExt 40 ms": (-8, 6), "Conformer PE 40 ms": (8, -9), "B1 10 ms": (-8, 0),
                "ConExt 10 ms": (-8, 6), "Conformer PE 10 ms": (7, 0), "Conformer không PE 10 ms": (7, 0)}
     for x, y, lab in pts:

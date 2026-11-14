@@ -73,8 +73,8 @@ Không tự commit khi người dùng chưa yêu cầu.
   (Google Drive), khoá/token, **username Kaggle**, họ tên-MSSV người thứ ba. Không
   `git add -f`. Notebook track phải xoá output. Chi tiết: `docs/CONVENTIONS.md` mục 7.
 - **Không viết lại lịch sử git / force push** khi người dùng chưa yêu cầu rõ.
-- **Quota GPU Kaggle là tài nguyên của người dùng** (3 tài khoản A/B/C, 30 h/tuần
-  mỗi tài khoản, reset thứ Sáu). Chỉ đẩy kernel trong phạm vi đã duyệt, báo ngay
+- **Quota GPU Kaggle là tài nguyên của người dùng** (5 tài khoản A–E, 30 h/tuần
+  mỗi tài khoản, đặt lại 07:00 thứ Bảy giờ VN). Chỉ đẩy kernel trong phạm vi đã duyệt, báo ngay
   sau mỗi lần đẩy kèm ước thời gian; kernel ngoài phạm vi phải hỏi trước.
 
 ## Cạm bẫy đã biết (đừng khám phá lại)

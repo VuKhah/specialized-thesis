@@ -20,9 +20,9 @@ SPEED = Path("reports/results/longform_2026-10-27/p2_speed.json")
 OUT = Path("reports/figures/san_pham/fig_pareto_cpu.png")
 # (khoá trong results.json, khoá trong p2_speed.json, nhãn, màu theo fig_mamba_m3.py)
 MODELS = [
-    ("mamba", "b1_mamba_40ms", "B1 Mamba", "#1f77b4"),
-    ("conextbimamba", "conextbimamba_40ms", "ConExtBiMamba", "#2ca02c"),
-    ("conformer_relpos", "conformer_relpe_40ms", "Conformer relPE", "#d62728"),
+    ("mamba", "b1_mamba_40ms", "B1", "#2a78d6"),  # bảng màu và tên như Hình 3.2–3.4
+    ("conextbimamba", "conextbimamba_40ms", "ConExtBiMamba", "#eb6834"),
+    ("conformer_relpos", "conformer_relpe_40ms", "Conformer PE", "#1baf7a"),
 ]
 # Chỉ để chặn đọc nhầm cột: trung bình 3 seed đã công bố trong ghi chú kết quả (%).
 EXPECTED_MEAN = {"mamba": 11.17, "conextbimamba": 10.95, "conformer_relpos": 10.59}
@@ -66,6 +66,7 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     wer = load_wer()
     spd, dur = load_speed()
+    plt.rcParams["font.family"] = ["Times New Roman", "DejaVu Serif"]  # cùng phông Hình 3.2–3.4; DejaVu bù ký hiệu thiếu
     plt.rcParams.update({"font.size": 11, "axes.titlesize": 12, "axes.labelsize": 11})
     comma = FuncFormatter(lambda v, _: f"{v:g}".replace(".", ","))
 
@@ -125,8 +126,9 @@ def main() -> None:
         f"CPU Intel thế hệ 7, 2 luồng; 1 lần đo trên 1 chuỗi {vn(dur / 60, 1)} phút audio; "
         f"bước cắt đoạn ≤ {vn(cut_max, 3)} phút/giờ, không thấy trên hình.",
     ]
-    fig.tight_layout(rect=(0, 0.13, 1, 1))
-    fig.text(0.01, 0.06, "\n".join(notes), ha="left", va="center", fontsize=8.6, color="#444", linespacing=1.5)
+    # Điều kiện đo nằm trong văn và chú thích Bảng 4.2 (Mẫu 5), không in vào ảnh; in ra màn hình để đối chiếu.
+    fig.tight_layout()
+    print("\n".join(notes))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT, dpi=200, bbox_inches="tight", facecolor="white")
 

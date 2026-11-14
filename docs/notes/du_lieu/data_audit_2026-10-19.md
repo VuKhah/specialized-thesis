@@ -67,6 +67,8 @@ Nhận xét:
 
 ## 3. Quyết định
 
+**Khẳng định lại 31/10 (người dùng, sau bản thẩm định 31/10):** không khai báo, không loại; các câu này nghe là câu mở đầu chương trình của các MC khác nhau và câu hỏi được nhắc lại để khách mời trả lời, không phải rò rỉ nội dung trả lời.
+
 **Chốt 19/10 (người dùng):** bỏ qua 11 câu — giữ nguyên 203 câu, không sửa tập, không khai báo trong khoá luận (ảnh hưởng 0,1–0,4 điểm, thứ hạng không đổi). Các phương án dưới đây giữ để tham khảo, không làm.
 
 1. Báo cáo thế nào: (a) giữ 203 câu, khai hạn chế + bảng độ nhạy ở phụ lục; (b) thêm cột/phân tích 192 câu làm kiểm

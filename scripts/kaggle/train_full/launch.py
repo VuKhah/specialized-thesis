@@ -64,6 +64,9 @@ BRANCH = {"v2a-mamba": {"experiment": "mamba_ctc", "epoch": 29, "kernel": "{B}/t
                                 "kernel": "{A}/train-full-conextbimamba-s2"},
           "v2a-conformer": {"experiment": "conformer_ctc_baseline", "epoch": 29,
                             "kernel": "{A}/train-full-conformer-s1"}}
+# Image của mọi run train 10/2026 (Py 3.13, torch 2.11+cu128 — khớp wheel mamba-wheels-v2); lấy bằng
+# `kaggle kernels pull -m` từ các kernel train-full-* cũ (12/11).
+PINNED_IMAGE = "gcr.io/kaggle-private-byod/python@sha256:2757e0c7d1e0a9cb43da657b97e223c321a98f5014bdf64f44f2f6b083ad2b2f"
 # Dataset do A sở hữu, đã chia sẻ B (TODO bước 5).
 DATASETS = ["{A}/vss-asr-train-shard0", "{A}/vss-asr-train-shard1", "{A}/vss-asr-train-shard2",
             "{A}/vss-asr-train-shard3", "{A}/vss-asr-val", "{A}/mamba-wheels-v2"]
@@ -85,7 +88,12 @@ def main() -> None:
     ap.add_argument("--branch_kernel", default=None, help="v2a nhánh (1): kernel v1 khác mặc định trong BRANCH")
     ap.add_argument("--branch_dataset", default=None,
                     help="v2a nhánh (1): gắn dataset chứa checkpoint v1 thay vì output kernel v1")
+    ap.add_argument("--from_scratch", action="store_true",
+                    help="v2a 10 ms: train từ đầu 38 epoch, bỏ rẽ nhánh v1 (seed 43/44 — v1 chỉ có seed 42)")
     ap.add_argument("--commit", default=None, help="Mặc định: phiên 1 = HEAD; phiên sau = commit của phiên 1")
+    ap.add_argument("--docker_image", default=None,
+                    help="Ghim image Kaggle. 12/11 image mặc định lên torch 2.11+cu130 → wheel mamba cu128 không import "
+                         "được; mọi run 10/2026 dùng PINNED_IMAGE. Mặc định: PINNED_IMAGE; 'latest' = image mặc định")
     ap.add_argument("--session_minutes", type=int, default=540)
     ap.add_argument("--tag", default="", help="Tiền tố slug cho lần thử (vd. 'chain') — tách khỏi train thật")
     ap.add_argument("--extra", nargs=argparse.REMAINDER, default=[], help="Tham số thêm cho train.py (để cuối)")
@@ -114,7 +122,7 @@ def main() -> None:
     subs = {"CONFIG": json.dumps(MODELS[args.model]), "SESSION": str(args.session), "COMMIT": json.dumps(commit),
             "SESSION_MINUTES": str(args.session_minutes), "EXTRA_ARGS": json.dumps(args.extra),
             "BRANCH_FROM": "None"}
-    branch = BRANCH.get(args.model)
+    branch = None if args.from_scratch else BRANCH.get(args.model)
     branch_kernels, branch_datasets = [], []
     if branch:
         subs["BRANCH_FROM"] = json.dumps({"experiment": branch["experiment"], "epoch": branch["epoch"]})
@@ -142,6 +150,9 @@ def main() -> None:
         "kernel_sources": ([f"{user}/{slug(args.model, args.session - 1, args.tag)}"] if args.session > 1 else [])
                           + branch_kernels,
     }
+    image = args.docker_image or PINNED_IMAGE
+    if image != "latest":
+        meta["docker_image"] = image
     (out / "kernel-metadata.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     (out / "build.json").write_text(json.dumps({"commit": commit, **subs}, indent=2), encoding="utf-8")
     print(f"{out}: {accounts.mask(meta['id'])} | commit {commit[:8]} | nguồn {accounts.mask(str(meta['kernel_sources'] or '-'))} | "

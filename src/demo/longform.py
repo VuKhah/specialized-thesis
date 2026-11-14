@@ -203,6 +203,10 @@ def transcribe(wav: np.ndarray, model, device: str, decoder: Decoder) -> dict:
             "segments": segments}
 
 
+def _vn(x: float, nd: int) -> str:
+    """Số thập phân kiểu Việt (dấu phẩy) cho dòng thông tin của trang HTML."""
+    return f"{x:.{nd}f}".replace(".", ",")
+
 def _ts(s: float, sep: str = ",") -> str:
     ms = int(round(s * 1000))
     return f"{ms // 3_600_000:02d}:{ms // 60_000 % 60:02d}:{ms // 1000 % 60:02d}{sep}{ms % 1000:03d}"
@@ -274,7 +278,7 @@ audio{{position:sticky;top:0;width:100%;padding:12px 0;background:var(--bg)}}
 .w.on{{outline:2px solid #e3b341;background:var(--hi)}} .t{{color:var(--mute);cursor:pointer;font-size:13px}}
 small{{color:var(--mute)}}</style></head><body>
 <h1 style="font-size:20px">{html.escape(Path(audio).stem)}</h1>
-<small>{result['duration_s'] / 60:.1f} phút · {result['n_segments']} đoạn · RTF {tm['rtf']:.2f} · nền đỏ đậm = mô hình kém chắc chắn
+<small>{_vn(result['duration_s'] / 60, 1)} phút · {result['n_segments']} đoạn · RTF {_vn(tm['rtf'], 2)} · nền đỏ đậm = mô hình kém chắc chắn
 {(' · ngữ cảnh: ' + html.escape(' '.join(result['context_words'][:30]))) if result['context_words'] else ''}</small>
 <audio id="a" controls src="{html.escape(src)}"></audio>
 {''.join(spans)}
