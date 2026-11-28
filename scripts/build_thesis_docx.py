@@ -95,7 +95,8 @@ def load_cite_map() -> dict[str, int]:
 def convert_citations(text: str, cmap: dict[str, int], missing: set) -> str:
     def repl(m):
         inner = m.group(1)
-        parts = [p.strip() for p in inner.split(",")]
+        # nhiều khoá viết "[A; B]" hoặc "[A, B]"; CI kiểu "[−3,6; −1,7]" không khớp khoá nên giữ nguyên
+        parts = [p.strip() for p in re.split(r"[;,]", inner)]
         if parts[0] not in cmap:
             if re.fullmatch(r"[A-Z][\wÀ-ỹ]*\d{4}\w*", parts[0]):
                 missing.add(parts[0])
@@ -178,7 +179,7 @@ def preprocess(path: Path, cmap, missing) -> str:
     text = re.sub(r"\$\$(.+?)\$\$", eq, text, flags=re.S)
 
     # Chỗ treo cần người dùng/GVHD → tô vàng
-    text = re.sub(r"\[(GVHD[^\]]*|người dùng điền|điền [^\]]*|học hàm[^\]]*)\]",
+    text = re.sub(r"\[(GVHD[^\]]*|CHỜ[^\]]*|người dùng điền|điền [^\]]*|học hàm[^\]]*)\]",
                   lambda m: f"[[{m.group(1)}]]{{.mark}}", text)
 
     return convert_citations(text, cmap, missing)
@@ -667,8 +668,13 @@ def page_report(pdf_path: Path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-word", action="store_true", help="bỏ bước Word COM (không cập nhật trường, không PDF)")
+    # Từ 25/11 bản Word chỉ dựng một lần khi nội dung chốt; trước đó dựng thử ra thư mục khác để đếm trang
+    ap.add_argument("--out", help="thư mục ghi bản dựng thử, mặc định docs/khoa_luan/build")
     args = ap.parse_args()
 
+    global OUT
+    if args.out:
+        OUT = Path(args.out).resolve()
     OUT.mkdir(parents=True, exist_ok=True)
     BIA.update(load_bia())
     cmap = load_cite_map()
@@ -692,12 +698,12 @@ def main():
         check=True,
     )
     n_eq = postprocess(docx_path)
-    print(f"Đã dựng {docx_path.relative_to(ROOT)}; {n_eq} công thức đánh số")
+    print(f"Đã dựng {docx_path}; {n_eq} công thức đánh số")
 
     if not args.no_word:
         pdf_path = docx_path.with_suffix(".pdf")
         pages = word_update(docx_path, pdf_path)
-        print(f"Word: {pages} trang; PDF {pdf_path.relative_to(ROOT)}")
+        print(f"Word: {pages} trang; PDF {pdf_path}")
         page_report(pdf_path)
 
     marks = re.findall(r"\[\[(.+?)\]\]\{\.mark\}", md, flags=re.S)

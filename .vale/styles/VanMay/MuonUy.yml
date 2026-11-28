@@ -1,0 +1,10 @@
+# §17: mượn uy không nguồn.
+extends: existence
+message: "§17 mượn uy: '%s' cần trích dẫn cụ thể."
+level: warning
+ignorecase: true
+nonword: true
+tokens:
+  - 'nhiều nghiên cứu'
+  - 'các chuyên gia'
+  - 'nhiều tác giả'

@@ -112,3 +112,7 @@ docs/notes/du_lieu/Argon_feedback.md
 
 # Ghi chú trao đổi với GVHD/nhóm (có họ tên người thứ ba) — chỉ giữ local
 docs/notes/trao_doi/
+
+# Khoá Gemini của dự án và ghi chú bàn giao cho trợ lý khác: chỉ ở máy, không lên repo public
+gemini.local.env
+Gemini.Neno.md

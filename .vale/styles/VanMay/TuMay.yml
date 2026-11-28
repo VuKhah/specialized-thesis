@@ -1,0 +1,36 @@
+# §12, §13, §15, §18: từ/cụm máy hay dùng (danh sách chuyển ngữ, là suy luận).
+extends: existence
+message: "§12–§18 cụm văn máy: '%s'."
+level: warning
+ignorecase: true
+nonword: true
+tokens:
+  - 'then chốt'
+  - 'đóng vai trò'
+  - 'vượt trội'
+  - 'toàn diện'
+  - 'mạnh mẽ'
+  - 'nổi bật'
+  - 'hiệu quả cao'
+  - 'góp phần'
+  - 'nâng cao'
+  - 'minh chứng'
+  - 'bức tranh'
+  - 'hành trình'
+  - 'trong bối cảnh'
+  - 'nhằm mục đích'
+  - 'mở ra hướng'
+  - 'đặt nền móng'
+  - 'có ý nghĩa quan trọng'
+  - 'tiềm năng to lớn'
+  - 'được xem là'
+  - 'qua đó cho thấy'
+  - 'điều này cho thấy'
+  - 'có thể thấy rằng'
+  - 'đáng chú ý'
+  - 'nhìn chung'
+  - 'tóm lại'
+  - 'suy cho cùng'
+  - 'bản chất của vấn đề'
+  - 'hãy cùng'
+  - 'sau đây chúng tôi'

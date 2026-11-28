@@ -1,0 +1,10 @@
+# §1: đối lập giả. Giữ khi vế phủ định sửa điều người đọc thật sự tin.
+extends: existence
+message: "§1 đối lập 'không… mà…': '%s'. Giữ chỉ khi vế phủ định sửa một cách hiểu có thật."
+level: warning
+ignorecase: true
+nonword: true
+tokens:
+  - 'không (chỉ|đơn thuần|hẳn|phải)[^.;:]{0,80}?mà (còn|là|ở)'
+  - 'không nằm ở[^.;]{0,60}?mà ở'
+  - 'điều này không có nghĩa'

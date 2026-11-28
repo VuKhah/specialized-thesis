@@ -74,7 +74,21 @@ Tuần tính từ thứ Hai; "Tuần 6 ≈ 2026-10-01". Quota: 3 tài khoản A/
 Cắt giảm nếu chậm (theo thứ tự): L3 "nhại" (RQ3) → bảng phụ LM → phân rã theo âm tiết. Không cắt Bảng 3.1–3.3,
 RQ2, mục Hạn chế.
 
-## 3. Trạng thái hiện tại (2026-10-16 tối)
+## 3. Trạng thái hiện tại (2026-11-25)
+
+Không còn thí nghiệm nào chạy hoặc cần chạy; mọi số trong quyển đã ở dạng cuối. Hoạt động gần nhất 14/11 (commit
+`ecd74d3`); 15–25/11 không có thay đổi trong repo. Việc còn lại là văn bản, thủ tục và demo.
+
+| Hạng mục | Trạng thái | Ghi chú |
+|---|---|---|
+| Thí nghiệm (10 ms ×3 seed, 40 ms ×3 seed, ablation không PE, pre-train, GS2, RQ2, RQ3, bổ sung A/B, audio dài, sản phẩm podcast) | ✅ | Số 10 ms 3 seed: `docs/notes/ket_qua/seed_10ms_ket_qua_2026-11-14.md` |
+| Quyển (Mở đầu, Ch1–Ch4, Kết luận, Tóm tắt VN/EN, Phụ lục A–G, TLTK 36, ký hiệu) | 🟡 đủ nội dung, build Mẫu 5 ngày 14/11: 93 trang, thân văn 59 | `docs/khoa_luan/build/KhoaLuan_nhap.docx`; còn rà từ trên xuống, chỗ chờ điền, Bảng 3.2 (⛔) |
+| Bìa / tiền văn | 🟡 | `bia.json` thiếu logo, niên khoá, tên đề tài (⛔ GVHD); Lời cam đoan phạm vi AI, câu cám ơn riêng, Phụ lục G liên hệ, scan đề cương có chữ ký |
+| Slide + phòng tập | 🟡 | `kich_ban.md` còn số 10 ms một seed (slide Chính xác, Đóng góp, Kết luận, "bước tiếp: seed ở 10 ms", "bốn khác biệt") |
+| Demo | 🟡 | chạy được (b đọc từ `grid_iv.json`); việc C (Gemini sửa từ đỏ + giao diện) chốt làm, **chưa bắt đầu** (`src/demo/llm_fix.py` chưa có; `google-genai` 3.3.0 đã cài) |
+| Hỏi đáp bảo vệ | 🟡 | Câu 10 (dùng AI) còn ô [NGƯỜI DÙNG ĐIỀN]; câu Parakeet 80 ms CTC đã có |
+
+Bảng cũ (2026-10-16 tối), giữ để tra:
 
 | Hạng mục | Trạng thái | Ghi chú |
 |---|---|---|
@@ -135,8 +149,12 @@ Theo thứ tự thời gian. Quyết định bị thay thế giữ lại để t
 
 | Trạng thái | Vấn đề | Chi tiết |
 |---|---|---|
-| 🔴 | Đề cương mới chưa gửi/duyệt; đã quá 2 tuần chưa gặp GVHD | mục 6; Mẫu 3 |
-| 🔴 | Quyển chưa có Ch2/Ch3 | mục 2 lịch viết |
+| 🔴 (25/11) | Mốc "bản chính thức trước 20/11" đã qua; lịch mục 2: bản đủ 27/11, nộp 30/11–06/12; lịch bảo vệ 07–14/12 chưa xác nhận (PDF thông báo HKI) | người dùng mở PDF xác nhận |
+| ⛔ GVHD | Tên đề tài (hai phương án trong `bia.json`); Mở đầu mục 8 giữ/bỏ (đề cương nào được ký); dòng "KHÓA LUẬN TỐT NGHIỆP KỸ SƯ CNTT" cho ngành TTNT | `TODO.md` ▷ 03/11 |
+| ⛔ người dùng | Bảng 3.2 tách thế nào (góp ý GVHD 07/11: dễ đọc "so theo cột"; bảng hiện vẫn một khối, cột beam + LM chỉ có ở 40 ms) | phương án a/b ở `docs/notes/trao_doi/gap_thay_2026-11-07.md` mục 3 |
+| ⛔ người dùng | Việc C: τ chọn trên val_unseen? có đo WER trước/sau khi Gemini sửa? | `TODO.md` ▷ 12/11 mục C |
+| ✅ (12/11) | ~~Đề cương mới chưa gửi/duyệt; quá 2 tuần chưa gặp GVHD~~ — đã gặp 31/10, 07/11 | mục 6 |
+| ✅ (14/11) | ~~Quyển chưa có Ch2/Ch3~~ | mục 3 |
 | ✅ | Output Conformer relPE 10 ms còn đủ (38/38, returncode 0, `epoch37.pt` trên Kaggle B) — 16/10 | `reports/results/train_full/v2a-conformer-relpos/s3/` |
 | ⚠️ | Kernel kẹt cấp máy Kaggle (3 lần) | huỷ → quota hoàn |
 | ⚠️ | Dữ liệu pre-train Parakeet có thể trùng VietSuperSpeech; card không nêu | chỉ khai |
@@ -1216,3 +1234,136 @@ Mỗi mục: làm gì · chốt gì · phiên sau bắt đầu từ đâu. Các 
   khai; sửa thêm 3.1.3 (Spearman 107/203 câu: 28 lần chấm, 0,99). Người dùng: đủ, không thêm ba câu đề xuất. Lệch review
   có chủ đích giữ nguyên (không khai thứ tự quyết định/sự cố 13/10; không gõ mù).
 - **Phiên sau bắt đầu từ:** rà quyển từ trên xuống và đóng gói (`TODO.md` ▶ đầu file).
+
+### 2026-11-25 — cập nhật tình hình (0 GPU, không commit)
+- **Đã làm:** đối chiếu TODO/Plan/quyển với repo: 15–25/11 không có thay đổi nào sau commit `ecd74d3`. Viết lại mục 3
+  (trạng thái 25/11) và mục 5 (mốc 20/11 đã qua; ⛔ GVHD tên đề tài, Mở đầu mục 8; ⛔ người dùng Bảng 3.2, việc C).
+  `TODO.md`: tick câu Parakeet 80 ms (đã có trong `hoi_dap_bao_ve.md`), Hình 3.1 hai panel (vẽ 14/11); `google-genai`
+  đã cài bản 3.3.0.
+- **Chốt:** không chốt gì.
+- **Phiên sau bắt đầu từ:** `TODO.md` ▶ đầu file.
+
+### 2026-11-25 (tiếp) — phương án chốt nội dung + mục lục trong 2 ngày
+- **Người dùng:** mục tiêu sửa và chốt nội dung + mục lục trong 2 ngày, chưa đóng quyển; Word chỉ ở bản nội dung đã chốt;
+  khảo sát, không muốn viết lê thê; yêu cầu phản biện quan điểm "không có tính mới".
+- **Đã làm:** đọc lại toàn văn bản ghép 14/11 + Mẫu 2, Mẫu 5; viết `docs/khoa_luan/phuong_an_chot_noi_dung_2026-11-25.md`
+  (phản biện, 5 nguyên tắc, mục lục, bảng từng mục ≈ −1.000 chữ, Q1–Q4, lịch). Phát hiện: Mẫu 5 yêu cầu nội dung ≥ 50
+  trang và Kết luận phải có "đóng góp mới"; rubric Mẫu 2 không có tiêu chí tính mới riêng; hai trích dẫn nhiều khoá chưa
+  đổi số; bản Word 14/11 chậm hơn `ch3.md`.
+- **Chốt:** chưa; chờ Q1–Q4.
+- **Phiên sau bắt đầu từ:** `TODO.md` ▶ đầu file (MỤC TIÊU 25–27/11).
+
+### 2026-11-25 (tiếp) — gọt nội dung theo Q1–Q4
+- **Người dùng chốt:** Q1 tách Bảng 3.2 thành hai bảng; Q2 (i) Gemini là tính năng demo, quyển 2–3 câu không số; Q3 Word chỉ
+  dựng một lần ở bản chốt; Q4 ba đóng góp mới.
+- **Đã làm:** sửa md nguồn Mở đầu, Ch2, Ch3, Ch4, Kết luận, Phụ lục A/B (danh sách: `docs/khoa_luan/phuong_an_chot_noi_dung_2026-11-25.md`
+  mục 7); Bảng 3.4 mới, bảng cũ 3.4–3.7 → 3.5–3.8; `build_thesis_docx.py` sửa tách khoá `[A; B]`, thêm `--out`. Dựng thử
+  ra scratchpad: thân văn 59–60 trang (giảm 195 chữ, không đạt ước 55–56; nguyên nhân ghi ở mục 7).
+- **Chốt:** chưa chốt nội dung; chờ người dùng đọc các đoạn đổi, quyết gọt vòng 2.
+- **Phiên sau bắt đầu từ:** `TODO.md` ▶ đầu file; code bước Gemini trước khi dựng Word chốt.
+
+### 2026-11-25 (đóng phiên) — chưa chốt; văn phong và hành văn để phiên sau
+- **Người dùng:** "chúng ta vẫn chưa chốt, văn phong và cách hành văn chưa chốt" → ghi lại để phiên sau làm.
+- **Trạng thái:** nội dung đã gọt trên md nguồn theo Q1–Q4 (mục trước), chưa phải bản chốt; chưa dựng Word vào `build/`
+  (chỉ dựng thử ở scratchpad). Còn treo: gọt vòng 2 hay giữ 59–60 trang, ba đổi tên mục tuỳ chọn, code bước Gemini.
+  Chưa commit (thay đổi tracked: `TODO.md`, `Plan.md`, `scripts/build_thesis_docx.py`; còn lại trong `docs/khoa_luan/`
+  đã gitignore).
+- **Phiên sau bắt đầu từ:** `TODO.md` ▶ "PHIÊN SAU BẮT ĐẦU TỪ ĐÂY": nạp hai skill văn phong, đọc danh sách đoạn đổi (mục 7
+  phương án), hỏi người dùng cách chốt văn phong rồi mới sửa.
+
+### 2026-11-27 — văn phong: nhập humanizer; tập hỏi đáp; sửa phát biểu và đóng góp
+- **Đã làm:** đọc skill humanizer v4 (blader/humanizer, MIT), chuyển §1–§26 thành `but-phap` mục 7 (quy trình rà bốn
+  bước, nhóm A–E; cụm tiếng Việt là suy luận), lưu bản gốc `~/.claude/skills/but-phap/references/humanizer_v4_en.md`;
+  `van-phong-khoa-luan` Tự kiểm 3 gọi quy trình mới. Quét cả quyển: mức chữ đã sạch. Tập hỏi đáp (người dùng đóng vai
+  giảng viên): 10 câu mới ngoài 24 câu của `hoi_dap_bao_ve.md`, trả lời 4 lượt; tra cứu chỗ Mamba được dùng (Nemotron-H,
+  Granite 4.0, Waleffe 2024; ASR 2024–2026), chỉ đọc qua tóm tắt tìm kiếm, chưa đọc bài gốc.
+- **Chốt (người dùng):** bốn luật văn phong theo đề xuất: bỏ khuôn "không phải… mà là…"; "hỏi rồi đáp" ≤ 1–2 lần/mục cấp
+  2; "Đồng ý là…" chỉ với phản bác có thật; bỏ "hoàn toàn có thể". Đóng góp viết theo dạng "tính chất + cách hỏng".
+- **Sửa md nguồn:** Kết luận mục 2 (ba đóng góp viết lại: bỏ "một seed đủ để đảo thứ hạng" vì là phương pháp, không
+  phải phát hiện; "đổi theo độ phân giải token" → "đổi theo cấu hình" vì còn lẫn khối subsampling; thêm "nhãn một kênh
+  dạy quy ước chép"; đóng góp 3 thành "chi phí tuyến tính không kéo theo tổng quát theo độ dài", đối chiếu Miyazaki);
+  Mở đầu mục 7 (bỏ khuôn "không phải độ chính xác", thêm điều kiện "ở quy mô của đề tài"); chú thích "nhãn giả" chuyển
+  về lần đầu ở Mở đầu mục 2, bỏ hai chú thích lặp ở Ch3; Ch3 bỏ hai "hỏi rồi đáp" (3.3.2, 3.4.1), "hoàn toàn mới" →
+  "chưa xuất hiện trong tập huấn luyện". Ch4 4.1.2 giữ câu "khả năng chạy, không phải độ chính xác" làm nơi duy nhất.
+- **Chưa làm / treo:** slide `kich_ban.md` và `hoi_dap_bao_ve.md` chưa theo đóng góp mới; câu "Conformer gốc dùng
+  decoder LSTM/transducer" chưa kiểm trong [Gulati2020] nên chưa thêm vào 1.2.3; mô hình lai Mamba–attention chỉ có thể
+  là một câu ở Hướng phát triển (không chạy thí nghiệm).
+- **Phiên sau bắt đầu từ:** người dùng đọc Kết luận mục 2 mới và sửa bằng giọng mình (ghi `but-phap` mục 9); rồi đọc Ch3
+  theo thứ tự đã đề xuất (Ch3 → Ch4 → Ch2 → Ch1 → Mở đầu/Kết luận), mỗi chương rà + soạn câu hỏi hội đồng.
+
+### 2026-11-27 (tiếp) — rà bố cục toàn quyển; cài Vale
+- **Đã làm:** đọc lại Mở đầu–Kết luận (chưa đọc Phụ lục); trả lời "giá trị trích dẫn" (mạnh nhất: bộ đánh giá
+  VietSuperSpeech + số đo nhãn giả, rồi mới tới so sánh Mamba). Cài Vale 3.29.0 (`~/.local/bin/vale.exe`, checksum khớp
+  release) + `.vale.ini`, `.vale/styles/VanMay/` (7 luật từ `but-phap` mục 7); skill khoá luận Tự kiểm 3 gọi Vale.
+  Sửa theo phương án (b), giữ số mục: Mở đầu 1 (bỏ kể lại công bố), Mở đầu 5 (gộp đoạn phạm vi), Mở đầu 6 (đoạn
+  tiếng Việt đưa lên trước "ba chỗ trống"); Ch2 2.1 (tokenizer, fp32 về đoạn 1), 2.2 mở, 2.6 đoạn cuối; Ch3 3.1.2 (192 câu
+  → chú thích Bảng 3.1), giả định nhóm GS2 → 3.2.3, thủ tục seed 43/44 → 3.2.1, lời dẫn Hình 3.6 tách đoạn, bỏ "thực sự";
+  Ch4 4.1.1 đoạn 1 gọn, 4.2 tách đoạn + bỏ khuôn "không nằm ở… mà ở", 4.3.3 tách đoạn + nhận đoạn tổng kết công cụ từ
+  4.3.4, 4.4 bỏ câu tự mô tả; Kết luận 1 bỏ kể lại mục lục. Dựng thử Word ra scratchpad: thân văn 59 trang (không đổi;
+  tổng chữ +33 vì đóng góp dài hơn).
+- **Chưa làm:** B2 (đổi thứ tự 3.4.2/3.4.3, cần sửa tham chiếu) chưa làm theo phương án (b); slide, `hoi_dap_bao_ve.md`
+  chưa cập nhật; Vale và `.vale/` chưa commit.
+- **(tiếp) Giọng văn:** người dùng hỏi bút pháp còn không. Đếm nét riêng theo chương: Ch2–Ch4 còn đủ; lượt rà bố cục đã
+  gỡ nhầm "Chưa kể…" (Mở đầu 5) và "sòng phẳng" (2.6) → khôi phục; 4.1.2 thay khuôn "không phải độ chính xác" bằng
+  "ngỡ… hoá ra…". `but-phap` mục 7 thêm luật không gỡ nét riêng khi rà, mục 9 ghi bài học. **Phiên sau:** người dùng đọc
+  từng chương (Ch3 → Ch4 → Ch2 → Ch1 → Mở đầu/Kết luận).
+- **(tiếp) Thuật ngữ lượt hai:** 47 phép thay có kiểm số khớp (script scratchpad `fix_terms.py`). Sang tiếng Anh: LayerNorm,
+  BatchNorm, GLU, depthwise/pointwise, zero-order hold, pre-norm, mixed precision, warmup–stable–decay (bỏ "WSD"), bước
+  warmup. Thống nhất: "kết nối tắt" (bỏ "nhánh tắt", "nối tắt"), "hệ giải mã" (bỏ "bộ giải mã", tránh lẫn decoder). Dời
+  chú thích về lần đầu ở Mở đầu: SSM, LM, token resolution, pre-training, hidden attention; bỏ chú thích lặp ở Ch1–Ch3
+  (kể cả "(LN, …)", "(front-end)", "(log-mel spectrogram)", "Conformer PE, tức…"). Mỗi chú thích tiếng Anh giờ xuất hiện
+  đúng một lần. Thêm Vale `ThuatNgu.yml`. Slide, `hoi_dap_bao_ve.md`, file nháp `ch1_A/B`, `nguon_*` chưa đổi.
+- **(tiếp) Rà Ch3 What/How/Where** (`docs/khoa_luan/ra_soat_ch3_2026-11-27.md`, 18 nhận định đối chiếu file kết quả).
+  Sửa: seed 42 ở 40 ms đạt tiêu chí "tốt hơn" (thêm CI, 3.3.2); 3.4.4 nêu độ nhạy thấp (7 video), ước lượng cùng chiều
+  Miyazaki → đóng góp 3 bỏ "khác với Miyazaki"; M3 Conformer "2–3 s mọi lớp" → "trên 1 s mọi lớp, tb 2,7–2,9 s"; "một,
+  hai âm tiết" thêm căn cứ tốc độ nói; chú thích Bảng 3.8 (L3, L4 tính với 10 ms seed 42). Lan sang Tóm tắt, Mở đầu 7,
+  3.7, Kết luận 1–2, Ch4 4.1.2. Tính lại Parakeet từ Việt +0,53 [+0,35; +0,69] khớp, lưu `reports/results/recheck_2026-11-27/`.
+  Còn treo: 561/562 chỉ có trong ghi chú; Spearman 0,96 (3.3.4) chưa đối chiếu; cột 29/0 video chưa đếm lại.
+- **(tiếp) Ch3 xong lượt rà:** kiểm lại 561/562 từ cache HF (`reports/results/recheck_2026-11-27/validation_trung_video_train.json`),
+  Spearman 0,964, cột video Bảng 3.3 (7/7 khớp); 3.6.2 thêm giới hạn ranh giới lấy từ căn chỉnh greedy của chính mô hình.
+  B2 (đổi thứ tự 3.4.2/3.4.3) vẫn chưa làm. **Phiên sau:** người dùng đọc Ch3 với biên bản rà bên cạnh; rồi Ch4.
+- **(tiếp) Rà Ch4 What/How/Where** (`docs/khoa_luan/ra_soat_ch4_2026-11-27.md`, 21 nhận định). Sửa: 4.1.1 lập luận một
+  seed dựa trên seed 42 đạt tiêu chí rồi mất (bỏ "theo suy luận"); 4.1.2 audio dài cùng chiều Miyazaki, chưa đủ nhạy; 4.2
+  LM ngoài kênh có điều kiện (học văn bản kênh đích, dò dev); 4.3.3 38% (không 40%); 4.4 thêm ranh giới tự đặt và 7 video.
+  **Phát hiện:** bước Gemini 4.3.4 chưa có mã → gắn [CHỜ CODE], ⛔ trong TODO. Trích dẫn BenKish/Alabi/Laptev/Jung/Le chưa đọc PDF.
+
+### 2026-11-27 (đóng phiên)
+- **Đã làm trong phiên:** nhập humanizer vào `but-phap` mục 7 + 4 luật giọng; tập hỏi đáp bảo vệ; tra cứu Mamba trong ngành;
+  viết lại đóng góp (Kết luận mục 2); rà bố cục toàn quyển (phương án b); khôi phục nét riêng bị gỡ; thuật ngữ lượt hai
+  (47 chỗ, mỗi chú thích một lần); cài Vale + 8 luật `.vale/styles/VanMay/`; rà Ch3 (18 nhận định) và Ch4 (21 nhận định)
+  bằng What/How/Where, đối chiếu file kết quả, lưu `reports/results/recheck_2026-11-27/`.
+- **Chốt:** đóng góp theo dạng tính chất + cách hỏng; 4 luật giọng 27/11; tiêu chí dịch thuật ngữ; Ch3, Ch4 qua lượt rà số liệu.
+- **Chưa commit** (tracked đổi: `Plan.md`, `TODO.md`, `scripts/build_thesis_docx.py`; mới: `.vale.ini`, `.vale/`,
+  `reports/results/recheck_2026-11-27/`).
+- **Phiên sau bắt đầu từ:** `TODO.md` ▶ đầu file — tổng thể rồi đọc chốt Ch3 cùng người dùng.
+
+### 2026-11-27 (chiều, phiên mới)
+- **Rà toàn quyển song song** (2 tác tử + luồng chính) sau khi người dùng viết lại các chương: `docs/khoa_luan/ra_soat_toan_quyen_2026-11-27.md`.
+  Người dùng tự sửa 7 lỗi nặng (Kết luận "thay ngang", Ch3 "thứ hạng không đổi" khi có LM, "tỉ lệ nghịch" → "tỉ lệ thuận
+  với khoảng thời gian mỗi token", Ch1 k = 31 mỗi phía 0,15/0,6 s, Ch2 NaN, Mở đầu "đảo chiều", số giờ VietSuperSpeech);
+  bỏ ý seed 42 khỏi đóng góp 2. Các lỗi vừa/nhẹ còn lại người dùng quyết không sửa ("không ảnh hưởng mấy").
+- **Gemini 4.3.4 xong** (người dùng giao toàn quyền, quyển chỉ vài câu): `src/demo/llm_fix.py` (τ = 10% từ thấp nhất theo
+  hạng, đặt trước; ràng buộc kiểm trong mã) + giao diện mới (`app.py`: thẻ podcast làm thẻ chính, trình phát nghe–đọc
+  trong trang, bảng duyệt + nghe 4 s quanh từ; `longform.py`: trang HTML mới, `progress`, `write_outputs(stem=)`). Chạy
+  thật trên Chrome (phiên âm 4,7′, bấm từ nhảy đúng, luồng duyệt với client giả, áp 7/8). Bỏ [CHỜ CODE]; đoạn 4.3.4 còn 3
+  câu; Hình 4.3 chụp lại. **Chưa gọi API thật** (chưa có khoá) → ▶ TODO.
+- **(tiếp) Demo cho buổi trình bày** (người dùng: không có thời gian chạy thử lúc thuyết trình): `src/demo/examples.py` dựng sẵn 2 tập dài tiếng Việt mới nhất của Vietcetera (10.000 hours EP17 24/11, EP16 17/11; các mục mới hơn là clip < 2′ hoặc tiếng Anh), người dùng đồng ý tải; giao diện tự mở tập mới nhất, mở tập không cần mạng; Gemini bật mặc định (tự gửi sau khi phiên âm, thiếu khoá/mạng thì bỏ qua); `scripts/chay_demo.bat`. Ch4 4.3.4 bỏ "mặc định tắt".
+- **Phiên sau bắt đầu từ:** người dùng đặt `GEMINI_API_KEY`, chạy `python -m src.demo.examples gemini` (API thật + lưu đề xuất 2 tập); rồi các việc ▶ còn lại trong `TODO.md`.
+
+### 2026-11-28 — cắt gọt hậu trường, nén phụ lục, sửa demo Gemini
+- **Đã làm:** đánh giá `ghi_chu_cat_got_2026-11-27.md` (Gemini viết) → `docs/khoa_luan/tra_loi_ghi_chu_cat_got_2026-11-28.md`
+  (local). Người dùng chốt: chính văn chỉ ghi phương pháp cuối, không kể lịch sử sửa lỗi hay thứ tự chạy; A1.3 (seed 42
+  rẽ nhánh ep29, không đổi kết luận) bỏ khỏi quyển, giữ ở `hoi_dap_bao_ve.md`; A1.2 (quy tắc dấu thanh thêm sau lần chấm
+  đầu) ghi một dòng ở Phụ lục C. Người dùng tự sửa A1–A3, B, tóm tắt lặp (Mở đầu 7, 3.7, 4.5), phụ lục (bỏ A.2/E.1/E.3, gộp
+  bảng, rút bảng nhỏ thành văn); AI rà lại 4 lượt bằng dựng thử + diff `khoa_luan_ghep.md`. AI sửa: Ch2 0,73 s (thêm điều
+  kiện đo), Ch4 "cách thứ nhất", chú thích Bảng 3.7, câu trỏ Bảng E.1, G.1 (lệnh pip không kéo `mamba-ssm`), D.2 nửa độ
+  rộng 0,81, √28 ghi là suy luận; 5 chỗ còn sót: "nghiêng về" khi CI chứa 0 (Kết luận đóng góp 3, Ch4 4.1.2), dự đoán
+  không nguồn Ch4 4.4, Ch3 3.4.4 "không ngăn được", Kết luận "chủ yếu vì"; Ch1 1.2.3 thêm câu transducer + LSTM (đã kiểm
+  PDF [Gulati2020] mục 3.2). So với Word 14/11: cùng mục lục/hình/công thức/trích dẫn, Bảng 3.2 tách (3.4 mới).
+- **Demo Gemini:** khoá AI Studio nay có dạng `AQ.…` (hợp lệ); lỗi thật là `gemini-2.5-*` đóng với khoá mới (404).
+  `llm_fix.py`: mặc định `gemini-3.5-flash-lite` (~1,5 s/khối; `3.8-flash` 504 quá 45 s), timeout 90 s mỗi khối. Chạy
+  thật `examples gemini`: EP17 42 đề xuất, EP16 150 đề xuất, 0 khối lỗi.
+- **Dựng thử:** 90 trang (thân văn 59, phụ lục 8; trước 94/59/11). Vale 0 lỗi.
+- **Chốt:** nguyên tắc "phương pháp, không lịch sử"; giữ B2 (ablation) và thứ tự 3.4.2/3.4.3; đóng ⛔ gọt vòng 2.
+- **Phiên sau bắt đầu từ:** `TODO.md` ▶ 28/11 — người dùng đọc 5 trích dẫn Ch4, điền 9 chỗ tô vàng, duyệt thử demo, hẹn
+  GVHD (lần cuối 07/11; hỏi tên đề tài + đề cương điều chỉnh → Mở đầu mục 8); rồi lượt đọc chốt văn phong và dựng Word một lần.

@@ -1,0 +1,11 @@
+# Chữ nhấn (luật riêng người dùng); 'hoàn toàn có thể' đã bỏ 27/11.
+extends: existence
+message: "Chữ nhấn '%s': bỏ nếu không mang nghĩa."
+level: suggestion
+ignorecase: true
+nonword: true
+tokens:
+  - 'hoàn toàn có thể'
+  - 'hoàn toàn'
+  - 'thực sự'
+  - 'rất nhiều'

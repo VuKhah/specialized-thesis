@@ -1,0 +1,12 @@
+# §25, §22: văn bản nói về chính nó; sót lại từ chat.
+extends: existence
+message: "§25 văn bản tự mô tả: '%s'. Nói điều người đọc cần thấy."
+level: warning
+ignorecase: true
+nonword: true
+tokens:
+  - '(bảng|hình) dưới đây'
+  - 'mục này trình bày'
+  - 'dưới đây được nêu'
+  - 'được nêu trong một câu'
+  - 'hy vọng'

@@ -1,0 +1,7 @@
+# but-phap mục 1: "hỏi rồi đáp" tối đa 1–2 lần mỗi mục cấp 2; đếm tay theo mục.
+extends: existence
+message: "Hỏi rồi đáp: kiểm trần 1–2 lần mỗi mục cấp 2."
+level: suggestion
+nonword: true
+tokens:
+  - '\? (Không|Có|Một phần|Chủ yếu)[ ,.:]'

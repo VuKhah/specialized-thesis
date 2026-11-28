@@ -1,0 +1,7 @@
+# §8: không dùng gạch dài.
+extends: existence
+message: "§8 gạch dài '—': thay bằng phẩy, hai chấm, ngoặc hoặc tách câu."
+level: error
+nonword: true
+tokens:
+  - '—'

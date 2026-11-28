@@ -58,3 +58,10 @@ Kết quả bất lợi báo nguyên. Không chọn gì theo P1–P3 rồi đo l
   `bias_title.context_words` (sản phẩm, demo, `lists-iv` cùng dùng); `bias_lists_iv.tsv` tạo lại trùng từng byte. P1–P3
   không dùng ngữ cảnh → không đổi. Demo 17,8′ tạo lại; ảnh `reports/figures/san_pham/fig_html_nghe_doc.png` chụp bằng
   Chrome headless từ bản đã sửa.
+- **27/11 — bước Gemini tuỳ chọn (`src/demo/llm_fix.py`), không thuộc P1–P3, không đo WER.** Người dùng 27/11 quyết cài
+  (⛔ cũ ở `TODO.md`). Đánh dấu theo hạng: 10% số từ có độ tin cậy thấp nhất của chính bản phiên âm (số tròn đặt trước,
+  không chọn theo dữ liệu; theo hạng vì thang 1 − H/ln V dồn gần 1, đa số từ > 0,9). Gemini chỉ thấy mã của từ đánh dấu và
+  chỉ đề xuất được cho các mã đó; mã code lọc lại (mã lạ, trùng, chữ số, > 4 từ); từ thay giữ mốc thời gian, độ tin cậy của
+  từ gốc; không gì được áp khi người dùng chưa nhận. Gửi văn bản (không gửi audio). Kiểm bằng client giả + chạy giao diện
+  thật trên Chrome; chưa gọi API thật (chưa có khoá). Trang HTML đổi giao diện (chữ, mốc thời gian, độ tin cậy giữ nguyên);
+  Hình 4.3 chụp lại từ demo 17,8′ (Chrome headless, 1000×820, ×1,5).

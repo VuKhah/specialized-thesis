@@ -4,11 +4,85 @@ Viết lại gọn **2026-10-15** sau bản rà soát `docs/notes/review/review_
 checklist kiểm kernel, lệnh đẩy từng phiên) lưu nguyên văn ở `docs/notes/luu_tru/todo_luu_tru_2026-10-15.md`. **Nguồn sự thật
 duy nhất cho việc cần làm / đang chặn / đã xong.** Kế hoạch và quyết định ở `Plan.md`; kiến trúc ở `ARCHITECTURE.md`.
 
-## ▶ PHIÊN SAU (người dùng 14/11): rà quyển từng chút một từ trên xuống (bìa → Phụ lục) và đóng gói bản nộp
+## ▶ PHIÊN SAU BẮT ĐẦU TỪ ĐÂY (người dùng đóng phiên 28/11)
+
+Quyển đã qua lượt cắt gọt hậu trường + nén phụ lục (dựng thử 90 trang: thân văn 59, phụ lục 8). Nguyên tắc chốt 28/11:
+chính văn ghi phương pháp cuối cùng, không kể lịch sử xử lý lỗi/thứ tự chạy (chi tiết thủ tục không đổi kết luận → chỉ ở
+`hoi_dap_bao_ve.md`). Còn lại, theo thứ tự:
+- [ ] Người dùng: đọc phần được trích của [BenKish2025], [Alabi2026], [Laptev2023], [Jung2022], [Le2021] (Ch4).
+- [ ] Người dùng: điền 9 chỗ tô vàng (logo, tên đề tài ×2, năm học, lời cám ơn, phạm vi dùng AI, trang đề cương có chữ ký,
+      mục GVHD ở Mở đầu 8, liên lạc trên đĩa) — danh sách in ra cuối mỗi lần dựng thử.
+- [ ] Người dùng: duyệt thử demo bằng `scripts/chay_demo.bat` (EP16 có 150 đề xuất Gemini — dày; muốn ít hơn thì chạy lại
+      `examples gemini` với `GEMINI_MODEL=gemini-3.5-flash`, chưa thử).
+- [ ] ⛔ GVHD: hẹn gặp (lần cuối 07/11, quá lịch ≤ 2 tuần); chốt tên đề tài; có ký đề cương điều chỉnh không (quyết giữ/bỏ
+      Mở đầu mục 8).
+- [ ] Lượt đọc chốt văn phong (người dùng đọc Ch3 → Ch4 → Ch2 → Ch1 → Mở đầu/Kết luận; AI rà `but-phap` mục 7), rồi dựng
+      Word **một lần** vào `build/`.
+- [ ] Tuỳ chọn: Ch3 3.4.4 dòng "ước lượng điểm ở 5 phút nghiêng về Mamba" → chỉ nêu số (CI chứa 0).
+
+**▶ 28/11 đã xong:** đánh giá ghi chú cắt gọt (`docs/khoa_luan/tra_loi_ghi_chu_cat_got_2026-11-28.md`); người dùng sửa
+A1–A3, B, tóm tắt lặp, phụ lục; AI rà 4 lượt + sửa các chỗ dính luật CI/không nguồn; Ch1 1.2.3 câu transducer + LSTM (đã
+kiểm [Gulati2020]); demo Gemini chạy thật (khoá `AQ.…` hợp lệ; `gemini-2.5-*` đóng → mặc định `gemini-3.5-flash-lite`;
+EP17 42, EP16 150 đề xuất, 0 lỗi). Chi tiết: `Plan.md` nhật ký 28/11.
+
+## ▷ MỤC TIÊU 25–27/11 (người dùng 25/11): sửa và chốt nội dung + mục lục trong 2 ngày; chưa đóng quyển
+
+**▷ (cũ, 27/11):** đi từ tổng thể đến đọc chốt Ch3.
+1. Nạp `but-phap` rồi `van-phong-khoa-luan` (đã có mục 7 rà văn máy, luật giữ nét riêng, bảng thuật ngữ 27/11; Vale: `~/.local/bin/vale.exe --output=line <file md>`).
+2. Tổng thể: người dùng nắm mạch cả quyển (Tóm tắt → Kết luận mục 2 đóng góp mới → mục lục), rồi đọc Ch3 với `docs/khoa_luan/ra_soat_ch3_2026-11-27.md` bên cạnh; mỗi chỗ người dùng sửa ghi vào `but-phap` mục 9.
+3. Chốt Ch3 khi người dùng tự giải thích được từng đoạn; quyết B2 (thứ tự 3.4.2/3.4.3) trong lúc đọc.
+4. Còn chờ người dùng: đọc 5 trích dẫn Ch4, cắt tóm tắt lặp 5 lần, slide/hỏi đáp theo đóng góp mới.
+
+**▶ 27/11 (việc treo sau lượt văn phong/thuật ngữ):**
+- [x] (28/11) Cập nhật `docs/khoa_luan/slide/kich_ban.md` và `hoi_dap_bao_ve.md` theo đóng góp mới (Kết luận mục 2), số 3 seed 10 ms, thuật ngữ mới (depthwise, LayerNorm, mixed precision, hệ giải mã, kết nối tắt) và bỏ ý "một seed đủ để đảo thứ hạng" khỏi phần đóng góp.
+- [x] (28/11) Danh mục chữ viết tắt (`danh_muc_ky_hieu.md`): sửa `$k$` ("tích chập depthwise"), `GLU` ("hàm kích hoạt cổng tuyến tính"), `LN` ("chuẩn hoá theo chiều đặc trưng (LayerNorm)").
+- [x] (28/11) B2 (nhánh ablation) và thứ tự 3.4.2/3.4.3: người dùng chốt **giữ nguyên**.
+- [x] (28/11) Cắt phần tóm tắt kết quả đang lặp 5 lần (Mở đầu 7 thành điểm mốc nêu chiều không lặp số; Tiểu kết 3.7 và 4.5 rút gọn thành 2–3 câu nối chương; giữ Tóm tắt và Kết luận 1–2).
+- [x] (28/11) Câu "Conformer gốc dùng decoder LSTM/transducer" đã kiểm trong [Gulati2020] (mục 3.2 "Conformer Transducer", "single-LSTM-layer decoder") và thêm vào 1.2.3.
+- [x] **Gemini (Ch4 4.3.4) đã cài 27/11** (người dùng giao toàn quyền): `src/demo/llm_fix.py` + giao diện mới (thẻ podcast làm thẻ chính, trình phát nghe–đọc trong trang, bảng duyệt đề xuất, nghe 4 s quanh từ); bỏ nhãn [CHỜ CODE], đoạn 4.3.4 còn 3 câu; Hình 4.3 chụp lại. Kiểm: chạy thật trên Chrome với client Gemini giả.
+- [x] (28/11, chạy thật: 42 + 150 đề xuất, 0 lỗi) **Người dùng dán khoá vào `gemini.local.env`** (gốc repo, đã gitignore cùng `Gemini.Neno.md`) rồi chạy `python -m src.demo.examples gemini`: gọi API thật lần đầu và lưu đề xuất cho 2 tập dựng sẵn (EP17, EP16 Vietcetera, đã phiên âm 27/11). Xong thì demo mở được cả hai tập kèm đề xuất mà không cần mạng; chạy bằng `scripts/chay_demo.bat`. Phải làm trước khi dựng Word và trước buổi bảo vệ.
+- [ ] (chuyển lên ▶ 28/11) Người dùng đọc phần được trích của [BenKish2025], [Alabi2026], [Laptev2023], [Jung2022], [Le2021] (Ch4; mới kiểm mức tóm tắt).
+- [x] Rà Ch4 xong 27/11 (`docs/khoa_luan/ra_soat_ch4_2026-11-27.md`): 21 nhận định; sửa 4.1.1, 4.1.2, 4.2, 4.3.3, 4.4.
+- [x] Rà Ch3 xong 27/11 (`docs/khoa_luan/ra_soat_ch3_2026-11-27.md`): 18/18 nhận định truy được nguồn; 561/562, Spearman 0,964, cột video Bảng 3.3 đã kiểm lại.
+- [x] (28/11) Đọc Phụ lục: người dùng nén 11 → 8 trang, AI rà lại; `.vale.ini`, `.vale/` đã commit.
+
+**▶ 27/11:** văn phong đã chốt bốn luật mới (`but-phap` mục 1, 4, 7; humanizer nhập vào mục 7). Đã sửa đóng góp (Kết luận mục 2), Mở đầu mục 7, vài chỗ Ch3 (chi tiết: `Plan.md` nhật ký 27/11). **Phiên sau:** người dùng đọc Kết luận mục 2 mới và sửa bằng giọng mình; rồi đọc từng chương Ch3 → Ch4 → Ch2 → Ch1 → Mở đầu/Kết luận, mỗi chương AI rà theo `but-phap` mục 7 + soạn câu hỏi hội đồng. Chưa cập nhật slide/`hoi_dap_bao_ve.md` theo đóng góp mới.
+
+**▶ PHIÊN SAU BẮT ĐẦU TỪ ĐÂY (người dùng cuối phiên 25/11): CHƯA CHỐT. Văn phong và cách hành văn chưa chốt → phiên sau
+làm việc này trước.** Nội dung đã gọt trên md nguồn (mục 7 phương án) nhưng chưa phải bản chốt; chưa dựng Word vào `build/`.
+Phiên sau, theo thứ tự:
+1. Nạp `but-phap` rồi `van-phong-khoa-luan`; mở `docs/khoa_luan/phuong_an_chot_noi_dung_2026-11-25.md` mục 7 (danh sách
+   đoạn đã đổi 25/11) và các đoạn AI viết còn treo (3.3.2, 4.1.1, 4.1.2, Lời cám ơn, lời MC slide Kết luận).
+2. Cùng người dùng chốt văn phong và hành văn: hỏi người dùng muốn chốt theo cách nào (đọc từng chương, hay chọn đoạn mẫu
+   rồi áp cả quyển) trước khi sửa; người dùng sửa bằng giọng mình, AI ghi mỗi lần sửa vào `but-phap` mục 9.
+3. Hai quyết định còn treo bên dưới (gọt vòng 2, đổi tên mục).
+4. Chốt nội dung + văn phong → code bước Gemini → dựng Word một lần vào `build/`; từ đó chỉ sửa trong Word.
+
+Word chỉ dựng ở bản nội dung cuối đã chốt (người dùng xác nhận 25/11: tới lúc chốt sửa trên md nguồn, dựng Word một lần,
+sau đó Word là nguồn duy nhất). Dựng thử để đếm trang: `python scripts/build_thesis_docx.py --out <scratchpad>`. Người
+dùng: khảo sát, không viết lê thê. Phương án tổng thể + từng mục + phản biện "không có tính mới":
+`docs/khoa_luan/phuong_an_chot_noi_dung_2026-11-25.md`.
+- [x] Người dùng chốt 25/11: Q1 tách hai bảng · Q2 (i) Gemini là tính năng demo, quyển 2–3 câu, không số · Q3 đúng (Word
+      chỉ dựng một lần khi chốt, sau đó Word là nguồn duy nhất) · Q4 đồng ý ba đóng góp.
+- [x] 25/11 AI gọt trên md nguồn (phương án mục 7): Bảng 3.2 tách → Bảng 3.2 + Bảng 3.4 mới, bảng cũ 3.4–3.7 → 3.5–3.8;
+      Mở đầu 6–7, 2.3 → Phụ lục A, 2.6, 3.3.2 → Phụ lục B, 3.3.4, 3.7, 4.1.1, 4.1.3, 4.3.4 (Gemini), Kết luận 2–3; trích
+      dẫn nhiều khoá đã ra số. Dựng thử (scratchpad): **thân văn 59–60 trang**, chỉ −195 chữ (ước −1.000 sai, lý do ở mục 7).
+- [x] (28/11, xong qua lượt cắt gọt hậu trường + nén phụ lục) ⛔ Người dùng: có gọt vòng 2 không (AI đề xuất danh sách trong câu trả lời 25/11, ~600 chữ, chuyển chi tiết đo sang
+      phụ lục) hay giữ 59–60 trang.
+- [ ] ⛔ Người dùng (còn mở): ba đổi tên mục tuỳ chọn (1.3.3, 3.4.3, 4.1.1).
+- [x] (27/11) AI: code bước Gemini trong demo (`src/demo/llm_fix.py` + UI duyệt từng đề xuất) trước khi dựng Word chốt; người dùng
+      tự đặt `GEMINI_API_KEY` ở biến môi trường để chạy thử (không dán khoá vào chat, không commit).
+- [ ] Phiên sau: chốt văn phong + hành văn cùng người dùng (bước 1–2 ở trên), rồi mới chốt nội dung → dựng Word một lần
+      vào `build/`.
+
+## ▷ (14/11) rà quyển từng chút một từ trên xuống (bìa → Phụ lục) và đóng gói bản nộp
 
 Đối chiếu review Fable 15/10 + Argon xong 14/11: người dùng "đã đầy đủ, không cần thêm" (ba câu đề xuất — Parakeet từ Việt
 thấp nhất, B1 chậm nhất câu ngắn, giữ câu chêm tiếng Anh — **không thêm**). Còn mở: slide/kịch bản theo số 3 seed 10 ms;
 việc C (Gemini + giao diện demo); điền `bia.json`; ⛔ GVHD tên đề tài.
+
+**25/11:** 15–25/11 repo không đổi. Mốc "bản chính thức trước 20/11" đã qua; lịch `Plan.md` mục 2: bản đủ 27/11, nộp
+30/11–06/12. Trạng thái gọn: `Plan.md` mục 3 (viết lại 25/11).
 
 ## ▷ 2026-11-12 — góp ý GVHD buổi gặp 07/11 (`docs/notes/trao_doi/gap_thay_2026-11-07.md`)
 
@@ -71,8 +145,8 @@ việc C (Gemini + giao diện demo); điền `bia.json`; ⛔ GVHD tên đề t�
         phút). Phiên 1 xong ~07:30–08:00 13/11. Phiên 2/3: kiểm output (latest.pt, returncode 0, không NaN) rồi **hỏi
         người dùng** trước khi đẩy (`launch.py ... --session 2 --tag seed43 --from_scratch --account X --push`, tự ghim
         commit + image phiên 1). Ước: B1, Conformer PE 3 phiên; ConExt 2 phiên.
-  - [ ] Sau đó: Hình 3.1 vẽ lại hai panel ngang hàng (quyết định B kéo theo kết quả).
-- [ ] **C — người dùng chốt 12/11: phải làm, để phiên sau.** Gemini API sửa từ đánh đỏ trong tab Podcast + làm đẹp
+  - [x] Sau đó: Hình 3.1 vẽ lại hai panel ngang hàng (quyết định B kéo theo kết quả) — vẽ 14/11.
+- [x] **(xong 27/11, τ = 10% từ thấp nhất theo hạng, đặt trước; không đo WER) C — người dùng chốt 12/11: phải làm, để phiên sau.** Gemini API sửa từ đánh đỏ trong tab Podcast + làm đẹp
       giao diện (thầy: "hơi đơn giản"). Thiết kế đã bàn: module `src/demo/llm_fix.py` (gửi đoạn phiên âm + tiêu đề/mô tả,
       đánh dấu từ tin cậy < τ; Gemini trả JSON {id, thay} chỉ cho từ đã đánh dấu; mốc thời gian giữ theo từ gốc); UI bảng
       đề xuất có cột "Nhận" + nút "Áp dụng" → xuất lại SRT/TXT/JSON/HTML; khoá `GEMINI_API_KEY` qua biến môi trường, không
@@ -80,8 +154,8 @@ việc C (Gemini + giao diện demo); điền `bia.json`; ⛔ GVHD tên đề t�
       clean-test)? có đo WER trước/sau không? `pip install google-genai==3.2.0` bị ngắt giữa chừng 12/11 → kiểm lại.
 - [x] `docs/notes/trao_doi/` vào `.gitignore` (12/11).
 - [ ] Người dùng: hỏi lại thầy ý về hình audio dài/tốc độ (không nghe rõ).
-- [ ] Ôn câu trả lời Parakeet: FastConformer, **80 ms, CTC** (không phải 40 ms, encoder–decoder; encoder–decoder là
-      PhoWhisper) → thêm vào `hoi_dap_bao_ve.md`.
+- [x] Ôn câu trả lời Parakeet: FastConformer, **80 ms, CTC** (không phải 40 ms, encoder–decoder; encoder–decoder là
+      PhoWhisper) → thêm vào `hoi_dap_bao_ve.md` (đã có 14/11; người dùng còn ôn).
 - [ ] Tìm KLTN mẫu (Khoa/ngành) để đối chiếu bố cục — thầy giao tự tìm.
 
 ## ▷ 2026-11-03 — xử lý bản rà hành văn `docs/notes/review/phan_tich_hanh_van_2026-11-01.md` + thuật ngữ

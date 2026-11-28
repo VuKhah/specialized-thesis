@@ -34,6 +34,8 @@ MODELS = {  # tên → (config, checkpoint trong checkpoints/final/)
     "b1_mamba_40ms": ("configs/v2a/model_mamba_sub4.yaml", "b1_mamba_40ms_seed42_ep37.pt"),
     "conextbimamba_40ms": ("configs/v2a/model_conextbimamba_sub4.yaml", "conextbimamba_40ms_seed42_ep37.pt"),
 }
+MODEL_LABELS = {"conformer_relpe_40ms": "Conformer PE · 40 ms", "b1_mamba_40ms": "B1 · 40 ms",
+                "conextbimamba_40ms": "ConExtBiMamba · 40 ms"}
 DEFAULT_MODEL = "conformer_relpe_40ms"  # chạy CPU được; 40 ms ba encoder không phân biệt được về WER
 CKPT_DIR = Path("checkpoints/final")
 CHAINS = Path("data/processed/longform")  # audio nối + nhãn giả: dữ liệu, không track
@@ -175,12 +177,15 @@ def _sticky_align(g_words, out_words, groups):
 
 # ---------------------------------------------------------------- toàn bộ audio
 
-def transcribe(wav: np.ndarray, model, device: str, decoder: Decoder) -> dict:
+def transcribe(wav: np.ndarray, model, device: str, decoder: Decoder, progress=None) -> dict:
+    """progress(k, n): gọi sau mỗi đoạn (thanh tiến độ của giao diện); không ảnh hưởng kết quả."""
     t0 = time.perf_counter()
     cuts = cut_points(wav)
     t_cut = time.perf_counter() - t0
     segments, t_enc, t_dec = [], 0.0, 0.0
-    for a, b in zip(cuts[:-1], cuts[1:]):
+    for k, (a, b) in enumerate(zip(cuts[:-1], cuts[1:])):
+        if progress is not None:
+            progress(k, len(cuts) - 1)
         t1 = time.perf_counter()
         lp = log_probs(model, device, wav[a:b])
         t2 = time.perf_counter()
@@ -232,33 +237,108 @@ def cues(result: dict) -> list[tuple[float, float, str]]:
     return res
 
 
-def write_outputs(result: dict, audio: Path, out: Path) -> None:
+def write_outputs(result: dict, audio: Path, out: Path, stem: str | None = None) -> list[Path]:
     out.mkdir(parents=True, exist_ok=True)
-    stem = audio.stem
+    stem = stem or audio.stem
     (out / f"{stem}.json").write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
     (out / f"{stem}.srt").write_text("".join(f"{k}\n{_ts(a)} --> {_ts(b)}\n{t}\n\n" for k, (a, b, t) in
                                              enumerate(cues(result), 1)), encoding="utf-8")
     (out / f"{stem}.txt").write_text("".join(f"[{_ts(s['start'], '.')[:8]}] {s['text']}\n" for s in result["segments"]),
                                      encoding="utf-8")
     (out / f"{stem}.html").write_text(html_page(result, audio, out), encoding="utf-8")
+    return [out / f"{stem}.{e}" for e in ("srt", "txt", "json", "html")]
 
 
-def transcript_spans(result: dict, inline_color: bool = False) -> str:
-    """Đoạn văn theo đoạn cắt, mỗi từ một span (mốc thời gian + độ tin cậy). inline_color: màu viết thẳng vào style
-    (Gradio không nạp CSS/JS của trang)."""
-    spans = []
+def low_alpha(conf: float) -> float:
+    """Độ đậm nền đỏ theo độ tin cậy: thang liên tục, không ngưỡng (quy tắc mục 1)."""
+    return max(0.0, min(1.0, (1 - conf) * 1.6))
+
+
+def transcript_spans(result: dict, inline_color: bool = False, proposals: dict | None = None) -> str:
+    """Đoạn văn theo đoạn cắt, mỗi từ một span (mốc thời gian + độ tin cậy). inline_color: màu viết thẳng vào style.
+    proposals: {mã từ: đề xuất} của bước Gemini, hiện thành gạch chân chấm kèm gợi ý khi rê chuột."""
+    spans, k = [], 0
     for s in result["segments"]:
-        spans.append(f'<p><a class="t" data-t="{s["start"]:.2f}">[{_ts(s["start"], ".")[:8]}]</a> ')
+        spans.append(f'<p><a class="t" data-t="{s["start"]:.2f}">{_ts(s["start"], ".")[:8]}</a>')
         for w in s["words"]:
-            # Độ tin cậy thấp → nền đậm hơn (thang liên tục, không ngưỡng — quy tắc mục 1).
-            alpha = max(0.0, min(1.0, (1 - w["conf"]) * 1.6))
-            style = (f"background:rgba(220,60,40,{alpha * .45:.2f});border-radius:3px" if inline_color
-                     else f"--a:{alpha:.2f}")
-            spans.append(f'<span class="w" data-t="{w["start"]:.2f}" data-e="{w["end"]:.2f}" '
-                         f'style="{style}" title="{_ts(w["start"], ".")[:8]} · tin cậy {w["conf"]:.2f}">'
-                         f'{html.escape(w["w"])}</span> ')
+            alpha = low_alpha(w["conf"])
+            style = (f"background:rgba(220,60,40,{alpha * .45:.2f})" if inline_color else f"--a:{alpha:.2f}")
+            cls, tip = "w", f"{_ts(w['start'], '.')[:8]} · tin cậy {_vn(w['conf'], 2)}"
+            if w.get("orig"):
+                cls, style = "w ed", ""
+                tip += f" · đã sửa từ «{w['orig']}»"
+            elif proposals and k in proposals:
+                cls += " sg"
+                tip += f" · Gemini đề xuất «{proposals[k]}»"
+            spans.append(f' <span class="{cls}" data-t="{w["start"]:.2f}" style="{style}" '
+                         f'title="{html.escape(tip)}">{html.escape(w["w"])}</span>')
+            k += 1
         spans.append("</p>")
     return "".join(spans)
+
+
+PAGE_CSS = """
+:root{--bg:#fbfaf7;--card:#fff;--fg:#1d2330;--mute:#6b7280;--line:#e7e3da;--acc:#4f46e5;--hi:#fde68a;--ok:22,163,74;
+--low:220,60,40;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#171a21;--fg:#e8eaf0;--mute:#9aa3b2;--line:#2a2f3a;
+--acc:#8b87ff;--hi:#6b5a10;--low:255,110,90}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.75 "Be Vietnam Pro",system-ui,"Segoe UI",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:28px 18px 90px}
+h1{font-size:24px;line-height:1.3;margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chip{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--mute)}
+.chip b{color:var(--fg);font-weight:600}
+.bar{position:sticky;top:0;z-index:2;margin:0 -18px 18px;padding:12px 18px;background:color-mix(in srgb,var(--bg) 88%,transparent);
+backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar audio{flex:1 1 360px;height:40px}
+.bar select,.bar input,.bar label{font:inherit;font-size:14px;color:var(--fg)}
+.bar select,.bar input[type=search]{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+.bar input[type=search]{width:170px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:-6px 0 16px}
+.legend i{display:inline-block;width:34px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+main p{margin:0 0 14px;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.t{display:inline-block;font:12px/1 ui-monospace,Consolas,monospace;color:var(--mute);margin-right:8px;padding:3px 6px;
+border-radius:6px;background:var(--bg);cursor:pointer}
+.w{cursor:pointer;border-radius:4px;padding:0 1px;background:rgba(var(--low),calc(var(--a)*.45))}
+.w:hover{outline:1px solid var(--acc)}
+.w.on{background:var(--hi);box-shadow:0 0 0 2px #e3b341}
+.w.ed{background:rgba(var(--ok),.16);box-shadow:inset 0 -2px rgba(var(--ok),.8)}
+.w.sg{text-decoration:underline dotted var(--acc) 2px;text-underline-offset:4px}
+.w.hit{box-shadow:0 0 0 2px var(--acc)}
+footer{margin-top:28px;font-size:13px;color:var(--mute)}
+"""
+
+PAGE_JS = """
+const a=document.getElementById('a'),ws=[...document.querySelectorAll('.w')];let cur=null,follow=true;
+document.body.addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(t){a.currentTime=+t.dataset.t;a.play()}});
+a.addEventListener('timeupdate',()=>{const t=a.currentTime;let lo=0,hi=ws.length-1,k=-1;
+while(lo<=hi){const m=(lo+hi)>>1;if(+ws[m].dataset.t<=t){k=m;lo=m+1}else hi=m-1}
+const w=k>=0?ws[k]:null;if(w!==cur){cur&&cur.classList.remove('on');w&&w.classList.add('on');cur=w;
+if(w&&follow){const r=w.getBoundingClientRect();if(r.top<90||r.bottom>innerHeight-40)w.scrollIntoView({block:'center',behavior:'smooth'})}}});
+document.getElementById('rate').onchange=e=>a.playbackRate=+e.target.value;
+document.getElementById('follow').onchange=e=>follow=e.target.checked;
+const q=document.getElementById('q'),n=document.getElementById('n');
+q.oninput=()=>{const s=q.value.trim().toLowerCase();let c=0,first=null;
+ws.forEach(w=>{const h=s&&w.textContent.toLowerCase().includes(s);w.classList.toggle('hit',!!h);if(h){c++;first=first||w}});
+n.textContent=s?c+' kết quả':'';first&&first.scrollIntoView({block:'center'})};
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();a.paused?a.play():a.pause()}});
+"""
+
+
+def page_chips(result: dict) -> str:
+    tm = result["timing_s"]
+    chips = [f"<b>{_vn(result['duration_s'] / 60, 1)}</b> phút audio", f"<b>{result['n_segments']}</b> đoạn",
+             f"<b>{sum(len(s['words']) for s in result['segments']):,}</b> từ".replace(",", "."),
+             f"RTF <b>{_vn(tm['rtf'], 3)}</b>"]
+    if result.get("model"):
+        name = MODEL_LABELS.get(result["model"], result["model"])
+        chips.append(f"mô hình <b>{html.escape(str(name))}</b>")
+    if result.get("context_words"):
+        chips.append(f"<b>{len(result['context_words'])}</b> từ ngữ cảnh")
+    if result.get("llm_fix"):
+        chips.append(f"<b>{result['llm_fix']['applied']}</b> từ đã sửa sau duyệt")
+    return "".join(f'<span class="chip">{c}</span>' for c in chips)
 
 
 def html_page(result: dict, audio: Path, out: Path) -> str:
@@ -266,29 +346,22 @@ def html_page(result: dict, audio: Path, out: Path) -> str:
         src = Path(audio).resolve().relative_to(out.resolve()).as_posix()
     except ValueError:
         src = Path(audio).resolve().as_uri()
-    spans = [transcript_spans(result)]
-    tm = result["timing_s"]
+    title = html.escape(result.get("title") or Path(audio).stem.replace("_", " "))
+    ctx = (f'<footer>Ngữ cảnh từ tiêu đề và mô tả: {html.escape(" ".join(result["context_words"][:40]))}</footer>'
+           if result.get("context_words") else "")
     return f"""<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{html.escape(Path(audio).stem)}</title><style>
-:root{{--bg:#fff;--fg:#1f2328;--mute:#656d76;--hi:#fff3b0;--low:220,60,40}}
-@media (prefers-color-scheme:dark){{:root{{--bg:#0d1117;--fg:#e6edf3;--mute:#9198a1;--hi:#5a4a00;--low:255,110,90}}}}
-body{{background:var(--bg);color:var(--fg);font:17px/1.7 system-ui,sans-serif;max-width:860px;margin:0 auto;padding:0 16px 80px}}
-audio{{position:sticky;top:0;width:100%;padding:12px 0;background:var(--bg)}}
-.w{{cursor:pointer;border-radius:3px;background:rgba(var(--low),calc(var(--a)*.45))}}
-.w.on{{outline:2px solid #e3b341;background:var(--hi)}} .t{{color:var(--mute);cursor:pointer;font-size:13px}}
-small{{color:var(--mute)}}</style></head><body>
-<h1 style="font-size:20px">{html.escape(Path(audio).stem)}</h1>
-<small>{_vn(result['duration_s'] / 60, 1)} phút · {result['n_segments']} đoạn · RTF {_vn(tm['rtf'], 2)} · nền đỏ đậm = mô hình kém chắc chắn
-{(' · ngữ cảnh: ' + html.escape(' '.join(result['context_words'][:30]))) if result['context_words'] else ''}</small>
-<audio id="a" controls src="{html.escape(src)}"></audio>
-{''.join(spans)}
-<script>
-const a=document.getElementById('a'),ws=[...document.querySelectorAll('.w')];let cur=null;
-document.body.addEventListener('click',e=>{{const t=e.target.dataset.t;if(t!==undefined){{a.currentTime=+t;a.play()}}}});
-a.addEventListener('timeupdate',()=>{{const t=a.currentTime;let lo=0,hi=ws.length-1,k=-1;
-while(lo<=hi){{const m=(lo+hi)>>1;if(+ws[m].dataset.t<=t){{k=m;lo=m+1}}else hi=m-1}}
-const w=k>=0?ws[k]:null;if(w!==cur){{cur&&cur.classList.remove('on');w&&w.classList.add('on');cur=w}}}});
-</script></body></html>"""
+<title>{title}</title><style>{PAGE_CSS}</style></head><body><div class="wrap">
+<h1>{title}</h1><div class="chips">{page_chips(result)}</div>
+<div class="bar"><audio id="a" controls preload="metadata" src="{html.escape(src)}"></audio>
+<select id="rate" title="Tốc độ phát"><option value="1">1×</option><option value="1.25">1,25×</option>
+<option value="1.5">1,5×</option><option value="2">2×</option></select>
+<label><input type="checkbox" id="follow" checked> tự cuộn</label>
+<input type="search" id="q" placeholder="Tìm từ…"><small id="n"></small></div>
+<div class="legend"><span><i style="background:linear-gradient(90deg,rgba(220,60,40,.05),rgba(220,60,40,.45))"></i>càng đỏ, mô hình càng kém chắc chắn</span>
+<span><i style="background:#fde68a"></i>đang phát</span><span><i style="background:rgba(22,163,74,.25)"></i>đã sửa sau duyệt</span>
+<span>bấm một từ để nghe từ đó · phím cách: phát/dừng</span></div>
+<main>{transcript_spans(result)}</main>{ctx}</div>
+<script>{PAGE_JS}</script></body></html>"""
 
 
 def cmd_transcribe(a) -> None:

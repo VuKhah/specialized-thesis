@@ -1,0 +1,9 @@
+{
+  "muc_dich": "Kiểm lại nguồn số Ch3 3.5.2 / Kết luận đóng góp 1: Parakeet tinh chỉnh − dùng trực tiếp, WER từ tiếng Việt trên GigaSpeech 2 test",
+  "du_lieu": "reports/results/gs2_scored_2026-11-14_seed10ms/per_sentence.tsv (system v2a10_parakeet_ft, raw_parakeet_fp32; cột err_vi, words_vi)",
+  "cach_tinh": "WER từ Việt = tổng err_vi / tổng words_vi; bootstrap cặp theo 30 nhóm (tiền tố mã câu trước '-'), 10.000 lần, random.seed(0), phân vị 2,5%/97,5%",
+  "n_cau": 4422, "n_nhom": 30,
+  "wer_vi_ft": 10.48, "wer_vi_zs": 9.96,
+  "hieu_diem_pt": 0.53, "ci95": [0.35, 0.69],
+  "ket_qua": "khớp số trong quyển và ghi chú so_sanh_hien_hanh_2026-10-19.md B.3c"
+}

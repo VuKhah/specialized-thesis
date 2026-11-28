@@ -1,0 +1,11 @@
+{
+  "muc_dich": "Kiểm nguồn số Ch3 3.1.2 / Kết luận đóng góp 1: video của split validation trùng split train (trước lọc)",
+  "cach_tinh": "load_dataset(HF_DATASET_ID, revision=HF_REVISION), cột audio, video = tên tệp bỏ hậu tố _segNNN.wav (src.data.vietsuperspeech_dataset.video_of)",
+  "hf_revision": "cbf624ae9b30e1c2793a27e95b262115c69601f3",
+  "n_video_train": 645,
+  "n_video_validation": 562,
+  "n_video_validation_trung_train": 561,
+  "video_validation_khong_trung": [
+    "Mot_cuoc_choi_ma_ai_cung_la_nguoi_chien_thang"
+  ]
+}
