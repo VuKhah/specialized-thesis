@@ -13,6 +13,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+plt.rcParams["axes.unicode_minus"] = False  # bút pháp: không dùng dấu trừ U+2212
 from matplotlib.lines import Line2D
 from matplotlib.ticker import FuncFormatter
 
@@ -30,10 +31,10 @@ DX = 0.14  # lệch ngang giữa các encoder để thanh CI không đè nhau
 
 
 def vn(x: float, nd: int = 1) -> str:
-    return f"{x:.{nd}f}".replace(".", ",").replace("-", "−")
+    return f"{x:.{nd}f}".replace(".", ",")
 
 
-COMMA = FuncFormatter(lambda v, _: f"{v:g}".replace(".", ",").replace("-", "−"))
+COMMA = FuncFormatter(lambda v, _: f"{v:g}".replace(".", ","))
 
 
 def n_skip(md: dict, level: str) -> int:
@@ -127,7 +128,7 @@ def main() -> None:
     # Chú thích: mọi số đọc từ results.json.
     data = d["data"]
     n_vid = max(md["delta"][lv]["n_videos"] for *_, md in models for lv in md["delta"])
-    notes = [f"Giải mã greedy CTC, 40 ms ep37; tham chiếu = nhãn giả val_unseen: {data['n_chains']} chuỗi, "
+    notes = [f"Giải mã greedy CTC, 40 ms ep37; tham chiếu = nhãn giả val-unseen: {data['n_chains']} chuỗi, "
              f"{n_vid} video, {vn(data['hours'], 2)} giờ.",
              f"Điểm = trung bình seed (cùng checkpoint ở hai vế); thanh = CI 95% bootstrap theo video "
              f"({d['n_boot']:_} lần).".replace("_", ".")]

@@ -4,12 +4,76 @@ Viết lại gọn **2026-10-15** sau bản rà soát `docs/notes/review/review_
 checklist kiểm kernel, lệnh đẩy từng phiên) lưu nguyên văn ở `docs/notes/luu_tru/todo_luu_tru_2026-10-15.md`. **Nguồn sự thật
 duy nhất cho việc cần làm / đang chặn / đã xong.** Kế hoạch và quyết định ở `Plan.md`; kiến trúc ở `ARCHITECTURE.md`.
 
-## ▶ PHIÊN SAU BẮT ĐẦU TỪ ĐÂY (người dùng đóng phiên 28/11)
+## ▶ PHIÊN SAU BẮT ĐẦU TỪ ĐÂY (đóng phiên 28/11 tối)
+
+**▶ 19/12: GẶP GVHD (báo cáo cuối).** Trang chiếu: `docs/notes/de_cuong_gvhd/gap_thay_2026-12-19/tom_tat_2026-12-19.html` (+ `.pdf`).
+- [ ] ⛔ GVHD: tên đề tài; ký đề cương in trong quyển (có cần khôi phục bảng điểm khác không); hỏi lại ý về hình audio dài 07/11.
+- [x] Đề cương: chữ "Chủ yếu" đã sửa; Tuần 15 giữ nguyên (người dùng quyết 21/12).
+- [x] Ghi biên bản (21/12): `docs/notes/de_cuong_gvhd/gap_thay_2026-12-19/bien_ban_gop_y.md`.
+- [x] Sửa quyển theo ý thầy (21/12): bản `docs/khoa_luan/build/KhoaLuan_2026-12-21.{docx,pdf}`, 82 trang, thân văn 52.
+- [ ] Người dùng đọc lại Ch1, Ch2, Mở đầu mục 7; tự giải thích được 15 công thức còn lại.
+- [ ] Slide: `kich_ban.md` viết lại theo bố cục mới (Ch2 Phương pháp, Ch3 Kết quả).
+- [ ] Gửi file mềm cho GVHD (hạn 21/12).
+
+**▶ 16/12: SLIDE.** Người dùng chốt quyển như bản 14/12, chữ nghĩa để sau. Bản đề xuất nội dung, dẫn chuyện SCQA, phong cách Vox sạch xanh dương nhiều lớp giấy xé, giới hạn (bản 4):
+`docs/khoa_luan/slide/chot_slide_2026-12-16.md`; mẫu `slide/mau_vox_lop_2026-12-16.pptx`.
+- [ ] ⛔ Người dùng duyệt ba điểm ở mục 8 của tệp đó.
+- [ ] Viết lại `kich_ban.md` theo khung 13 slide (thay số cũ ở mục 7), dựng đủ deck .pptx.
+
+**▶ 14/12 khuya: CHỐT TẠM** bản `docs/khoa_luan/build/KhoaLuan_2026-12-14.{pdf,docx}` (86 trang, thân văn 52), đã lên Drive
+thư mục `2026-12-14`. Phiên sau: (1) sửa nốt theo ghi chú người dùng đọc trên Drive; rà đoạn mở chương, Mở đầu mục 7,
+Kết luận mục 1 theo giọng đoạn kết chương; quyết nháy “ ” hay nghiêng; 16 câu dễ hỏi ở `phan_bien_gon_quyen_2026-12-14.md`
+mục 7. (2) Slide theo khung mới (`slide/kich_ban.md`) trước 17/12.
+
+**▶ 14/12: ĐÃ GỌN QUYỂN** (TLTK 10 mục + Bảng A.2; Ch3 theo khuôn Zevallos; chi tiết Plan.md nhật ký 14/12). Bản dựng
+`docs/khoa_luan/build/KhoaLuan_nhap.pdf` 84 trang, thân văn 50 = sàn Mẫu 5 (**không cắt thêm nếu không bù**). Việc tiếp:
+- [ ] Người dùng đọc lại các mục đã sửa và phần được trích của 10 tài liệu.
+- [ ] 16/12: slide theo khung mới (`slide/kich_ban.md`); 17/12 báo cáo GVHD.
+- [ ] Đổi tên `KhoaLuan_nhap.*` → `KhoaLuan_chinh_thuc_*` khi người dùng duyệt.
+
+**⏰ Lịch Khoa (TB 08/12/2026):** gửi file mềm cho GVHD để GVHD chuyển GVPB 21–24/12; phản biện + sửa 21–26/12; nộp 02 quyển
+có chữ ký GVHD tại VP Khoa **trước 28/12**; bảo vệ TTNT **7g30 29/12/2026** (lịch hội đồng báo sau); sau bảo vệ nộp Thư viện,
+phiếu xác nhận hạn 20/01/2027; code/demo nộp GVHD. Không nhắc đĩa CD → xem lại 4.3.4 và Phụ lục G.2 ("đĩa nộp kèm").
+
+**▶ 13/12 tối: ĐÃ ĐÓNG QUYỂN** `docs/khoa_luan/build/KhoaLuan_chinh_thuc_2026-12-13.{docx,pdf}` (88 trang). Việc tiếp: gửi GVHD
+trước 21/12, GVHD ký đề cương + quyển; slide + video thuyết trình; liên hệ GVPB 21–26/12.
+
+(cũ) **▶ 13/12:** Ch3 đã rà và gọn theo trọng tâm (Plan.md nhật ký 13/12); bản dựng mới `docs/khoa_luan/build/KhoaLuan_nhap.pdf`
+(90 trang). Người dùng đọc lại Ch3, Phụ lục C (thêm ngưỡng lọc), F (Hình F.2 mới); việc tiếp: cân nhắc gọn Ch4 4.1.1.
+
+**Bước 1: người dùng đọc lại toàn bộ nội dung** `docs/khoa_luan/build/KhoaLuan_chinh_thuc_2026-11-28.pdf` (94 trang), ghi
+chỗ cần sửa → AI sửa trên md (`docs/khoa_luan/**.md`, đề cương ở `de_cuong/de_cuong.md`) rồi dựng lại
+`python scripts/build_thesis_docx.py` → đổi tên `KhoaLuan_nhap.*` thành `KhoaLuan_chinh_thuc_*`. Dò lỗi trình bày bằng PDF
+(đường kẻ thừa, trang lửng, gạch dài) trước khi giao.
+**Đọc trên điện thoại (29/11):** PDF đã lên Drive, thư mục `2026-11-29` (id 1C_N3GHHckJ1Z0ycQaUnrwik2S_4LOuuL); người dùng ghi
+chỗ sửa vào Google Doc `Ghi chu sua khoa luan (ban 2026-11-28)` (id 1vhXonE0yLO8GRcZTLnCEt-KJxKre1h2xUCn_RwoTzDM; cột Trang = số
+trang PDF). Phiên sau: đọc Doc đó qua connector Drive (`read_file_content`) → sửa md → dựng lại → tải PDF mới lên thư mục ngày mới.
+
+### Chi tiết bản dựng 28/11
+
+**Word CHƯA chốt (người dùng 28/11 tối): mọi sửa vẫn ở md, dựng lại bằng `build_thesis_docx.py`.** Bản dựng hiện hành: `docs/khoa_luan/build/KhoaLuan_chinh_thuc_2026-11-28.docx`
+(+ `.pdf`, 94 trang, thân văn 60, TLTK 30 mục, 0 chỗ tô vàng).  Bản 14/11 lưu ở `build/luu_2026-11-14/`.
+- [ ] ⛔ GVHD: đề cương (bản chính thức, kế hoạch 15 tuần) in thẳng vào quyển (tr. 7–11, `docs/khoa_luan/de_cuong/de_cuong.md`), Mở đầu mục 8 đã
+      bỏ (bản gốc lưu `build/luu_2026-11-14/mo_dau_muc8_da_bo.md`). Mang cả quyển đi photo, thầy ký trang cuối đề cương (tr. 11). Thầy không đồng
+      ý tên/đề cương → sửa trong Word và khôi phục mục 8.
+- [ ] Người dùng: đọc phần được trích của [Laptev2023], [Jung2022], [Le2021] (Ch4; BenKish, Alabi đã bỏ 28/11).
+- [ ] Người dùng: duyệt thử demo `scripts/chay_demo.bat`; đĩa CD theo Mẫu 5 (README mẫu ở `docs/khoa_luan/mau_dien_cho_trong.md`
+      mục 3; bìa CD); sao lưu checkpoint ep37 lên Drive cho `SETUP`.
+- [ ] Tùy chọn: đổi kiểu dấu mới trong `slide/kich_ban.md`, `hoi_dap_bao_ve.md`; ba đổi tên mục (1.3.3, 3.4.3, 4.1.1) nay
+      phải sửa trong Word.
+
+**▶ 28/11 chiều đã xong:** 9 chỗ tô vàng → 2 (logo, niên khóa 2022 - 2027, tên đề tài đề xuất, phạm vi AI phương án A, Lời
+cảm ơn người dùng viết, liên hệ CD); xưng "Em" ở cam đoan/cảm ơn; GVHD "PGS.TS."; **đổi toàn quyển sang dấu kiểu mới**
+("khóa", "hóa", "tùy"; "cảm ơn"), skill `van-phong-khoa-luan` 5b và Vale `ThuatNgu` theo; rà Mẫu 5 → sửa: mục cấp 1 Mở
+đầu/Kết luận/Danh mục in hoa, tên Bảng 1.1 và Hình F.1 mất ký hiệu toán, bìa tràn sang trang 2, danh sách ngoài bảng
+12/đơn → 13/1,5 (`build_thesis_docx.py`); đề cương điều chỉnh Mẫu 4 (`docs/de_cuong/de_cuong_dieu_chinh_2026-11-28.md`).
+
+## ▷ (cũ) PHIÊN 28/11 SÁNG
 
 Quyển đã qua lượt cắt gọt hậu trường + nén phụ lục (dựng thử 90 trang: thân văn 59, phụ lục 8). Nguyên tắc chốt 28/11:
 chính văn ghi phương pháp cuối cùng, không kể lịch sử xử lý lỗi/thứ tự chạy (chi tiết thủ tục không đổi kết luận → chỉ ở
 `hoi_dap_bao_ve.md`). Còn lại, theo thứ tự:
-- [ ] Người dùng: đọc phần được trích của [BenKish2025], [Alabi2026], [Laptev2023], [Jung2022], [Le2021] (Ch4).
+- [ ] Người dùng: đọc phần được trích của [Laptev2023], [Jung2022], [Le2021] (Ch4; BenKish, Alabi đã bỏ 28/11).
 - [ ] Người dùng: điền 9 chỗ tô vàng (logo, tên đề tài ×2, năm học, lời cám ơn, phạm vi dùng AI, trang đề cương có chữ ký,
       mục GVHD ở Mở đầu 8, liên lạc trên đĩa) — danh sách in ra cuối mỗi lần dựng thử.
 - [ ] Người dùng: duyệt thử demo bằng `scripts/chay_demo.bat` (EP16 có 150 đề xuất Gemini — dày; muốn ít hơn thì chạy lại

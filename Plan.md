@@ -1367,3 +1367,173 @@ Mỗi mục: làm gì · chốt gì · phiên sau bắt đầu từ đâu. Các 
 - **Chốt:** nguyên tắc "phương pháp, không lịch sử"; giữ B2 (ablation) và thứ tự 3.4.2/3.4.3; đóng ⛔ gọt vòng 2.
 - **Phiên sau bắt đầu từ:** `TODO.md` ▶ 28/11 — người dùng đọc 5 trích dẫn Ch4, điền 9 chỗ tô vàng, duyệt thử demo, hẹn
   GVHD (lần cuối 07/11; hỏi tên đề tài + đề cương điều chỉnh → Mở đầu mục 8); rồi lượt đọc chốt văn phong và dựng Word một lần.
+
+### 2026-11-28 (chiều) — điền chỗ trống, đề cương điều chỉnh, rà Mẫu 5, đóng quyển chính thức
+- **Đã làm:** điền 7/9 chỗ tô vàng (logo `docs/khoa_luan/logo.png`, niên khóa, tên đề tài "Khảo sát kiến trúc Mamba làm
+  encoder cho nhận dạng tiếng nói trong hội thoại tiếng Việt" do người dùng giao đặt, phạm vi AI phương án A, Lời cảm ơn
+  người dùng tự viết, Phụ lục G.2 bỏ ô liên hệ); đề cương điều chỉnh theo Mẫu 4 (số 3 seed 10 ms, mục lục hiện hành, 11
+  TLTK, kế hoạch thật) ở `docs/de_cuong/`; đổi toàn quyển sang dấu kiểu mới + "cảm ơn" (131 chỗ), xưng "Em" ở tiền văn.
+- **Rà Mẫu 5:** đạt khổ/lề/font/dãn dòng/số trang, cỡ tiêu đề, tên bảng–hình–chú thích, TLTK, thứ tự phần. Sửa: tiêu đề
+  cấp 1 ở Mở đầu/Kết luận/Danh mục in hoa; ký hiệu toán rơi khỏi tên Bảng 1.1, Hình F.1 (thay T′, Δ Unicode); bìa tràn
+  (giảm khoảng cách trong `cover_table`); danh sách ngoài bảng cỡ 13, dãn 1,5.
+- **Chốt:** người dùng yêu cầu đóng quyển bản nộp chính thức → `build/KhoaLuan_chinh_thuc_2026-11-28.docx/.pdf` (91 trang,
+  thân văn 60); **từ đây Word là nguồn duy nhất**. Dấu thanh kiểu mới thay quyết định 03/11.
+- **Phiên sau bắt đầu từ:** `TODO.md` ▶ — gửi đề cương điều chỉnh cho GVHD; theo câu trả lời xử lý Mở đầu mục 8 và trang
+  đề cương có chữ ký trong Word; CD, demo, đọc 5 trích dẫn.
+- **(tiếp, 17:15)** Người dùng: không scan, in đề cương thẳng vào quyển để thầy ký trên bản photo. Đề cương điều chỉnh vào
+  quyển (tr. 7–14, khối ký không kẻ khung); Mở đầu mục 8 bỏ (đã có trong đề cương). Chép lại 3 chỗ người dùng sửa trong Word
+  lúc 17:04 (cam đoan, cảm ơn) về md trước khi dựng lại; bản 17:04 lưu `build/luu_2026-11-14/`. Quyển 98 trang, 0 tô vàng.
+
+- **(tiếp, 17:40)** Đề cương viết lại thành bản chính thức (bỏ mọi chữ "điều chỉnh", tên đã đăng ký, bảng điểm khác; kết quả
+  dự kiến không số), kế hoạch 15 dòng theo tuần (Tuần 1 = 24/08), ô "Công việc" gộp dọc khi cùng việc (`merge_same_rows`).
+  Sửa theo: Ch3 3.1.1 "đề cương đã nộp" → "bài công bố"; Kết luận mục 1 bỏ "Ngoài đề cương". Quyển 96 trang, đề cương tr. 7–12.
+- **(tiếp, tối)** Người dùng: Word chưa chốt, sửa vẫn ở md. Sửa lỗi dựng: bảng công thức thiếu lưới cột (ô chỉ ~8 cm →
+  công thức bẻ dòng, chữ chồng) và mang kiểu "Table" (đường kẻ dưới công thức) → dùng `_plain_table` (lỗi có từ bản 14/11).
+  Đề cương bỏ danh sách TLTK riêng (trùng), trích theo số danh mục quyển. TLTK 36 → 30: người dùng bỏ DaoGu2024, Lahoti2026,
+  Yao2024, Ma2024, BenKish2025, Alabi2026 (sửa câu/dòng bảng ở Ch2 2.2.1, Bảng 2.2, Ch4 4.1.2). Quyển 94 trang.
+
+### 2026-11-28 (đóng phiên tối)
+- **Đã làm cả phiên:** 9 chỗ tô vàng → 0; tên đề tài đề xuất; dấu kiểu mới + "cảm ơn" toàn quyển; rà Mẫu 5 và sửa trình bày
+  (tiêu đề cấp 1 in hoa, bìa tràn, danh sách 13/1,5, công thức bẻ dòng + đường kẻ thừa); đề cương chính thức Mẫu 4 in thẳng
+  vào quyển (tr. 7–11, kế hoạch 15 tuần, ô ký sẵn), Mở đầu mục 8 bỏ; TLTK 36 → 30. Bản dựng:
+  `docs/khoa_luan/build/KhoaLuan_chinh_thuc_2026-11-28.{docx,pdf}` (94 trang).
+- **Chốt:** Word CHƯA chốt, sửa ở md; đề cương là bản chính thức (không "điều chỉnh"); xưng "Em" ở tiền văn; GVHD PGS.TS.
+- **Chưa commit** (tracked đổi: `Plan.md`, `TODO.md`, `scripts/build_thesis_docx.py`, `.vale/styles/VanMay/ThuatNgu.yml`,
+  `.claude/skills/van-phong-khoa-luan/SKILL.md`; `docs/khoa_luan/`, `docs/de_cuong/` gitignore).
+- **Phiên sau bắt đầu từ:** người dùng tự đọc lại toàn bộ nội dung bản dựng 94 trang; ghi chỗ cần sửa → AI sửa trên md rồi
+  dựng lại. Sau đó: photo quyển để thầy ký đề cương (tr. 11), đĩa CD, demo.
+
+### 2026-12-13 — rà và gọn Chương 3 theo trọng tâm
+- **Đã làm:** rà Ch3 (văn phong, luật phát biểu, mâu thuẫn nội bộ; số đã kiểm 27/11). Sửa: ví dụ dấu thanh 3.1.3 hỏng do
+  lượt đổi dấu 28/11 (*hóa*/*hóa* → *hoá*/*hóa*); bỏ "nghiêng về Mamba" ở 3.4.4 (CI chứa 0); thêm CI B1 − ConExt ngoài kênh
+  10 ms (−4,29 [−5,88; −2,63], `gs2_scored_2026-11-14_seed10ms`, mode `10ms_3seed`); 3.4.3 và Tiểu kết hết mâu thuẫn với
+  3.4.1 (lợi thế chi phí không "chỉ trên audio dài": ở 10 ms ConExt huấn luyện rẻ hơn ~1,5 lần). Người dùng duyệt: đoạn mở
+  kiểu (d) với câu hỏi trọng tâm; gọn 3.6 (Hình 3.7 → Hình F.2); chuyển ngưỡng lọc tiếng Việt sang Phụ lục C (đổi tên mục C);
+  bỏ đoạn Parakeet/PhoWhisper "ngoài kênh thấp hơn trong kênh" và đoạn loại thay thế ở 3.5.1; đoạn so Jiang ở 3.4.2 chuyển
+  hẳn sang Ch4 4.1.2; Tiểu kết viết lại 5 câu. Ch3 8.650 → ~8.000 từ, 21 → 20 trang; quyển dựng lại 90 trang (thân văn 54).
+- **Chốt:** Ch3 = kết quả + lý luận trong dữ liệu (CI, seed, phân rã); câu đối chiếu công bố khác để ở Ch4.
+- **Bản lưu trước khi gọn:** `docs/khoa_luan/build/luu_2026-12-13/` (ch3.md, phu_luc.md).
+- **Phiên sau bắt đầu từ:** người dùng đọc `build/KhoaLuan_nhap.pdf` phần Ch3 + Phụ lục C, F; cân nhắc gọn Ch4 4.1.1 (chuyện
+  seed 42 nay lặp ở 3.3.2, Tiểu kết Ch3, 4.1.1, Kết luận).
+- **(tiếp) Ch4 viết lại theo trọng tâm** (người dùng duyệt cả, yêu cầu giọng sinh viên, rà 3 lượt): đoạn mở hỏi "khi
+  40 ms không phân biệt được, điều gì quyết định chọn mô hình"; bỏ phần nhắc lại số Ch3 (4.1.1, 4.1.2, 4.1.3), câu phản bác
+  không ai nêu, dòng ngữ cảnh trùng ở Bảng 4.2, chú thích trùng; rút đoạn Gemini và 4.4. Sửa nói quá: "hư từ nói lướt" (mất chỗ
+  đỡ sau khi cắt 3.5.1), "độc lập với kiến trúc encoder", ConExt "nhẹ hơn B1 lẫn bộ nhớ", "bốn điểm chính". Rà: số/trích
+  dẫn khớp bản cũ (script), Vale sạch. Ch4 3.780 → 3.400 từ, vẫn 9 trang. Bản cũ: `build/luu_2026-12-13/ch4.md`.
+- **(tối) Đóng quyển 13/12:** người dùng gửi TB Khoa 08/12 (gửi GVHD → GVPB 21–24/12; nộp 02 quyển có chữ ký GVHD trước
+  28/12; bảo vệ TTNT 7g30 29/12/2026). "Đĩa" thực ra là video thuyết trình, không nhắc trong quyển: bỏ ở Ch4 4.3.4, Phụ lục G
+  (bỏ G.2, đổi tên), đề cương Tuần 15 bỏ "cùng đĩa CD" (người dùng chọn, giữ ngày). Rà lại Ch3/Ch4: 3.5.2 câu cơ chế Parakeet
+  ("học quy ước của nhãn", chỉ là suy luận trong ghi chú 19/10) hạ thành mô tả; Mở đầu mục 7 thêm "ở 40 ms". Trang lửng: rút
+  Tiểu kết Ch3, bỏ câu M3 10 ms↔40 ms ở 3.6.2, viết gọn Tiểu kết Ch1. Bản chính thức:
+  `docs/khoa_luan/build/KhoaLuan_chinh_thuc_2026-12-13.{docx,pdf}` (88 trang, thân văn 52, 0 tô vàng, 0 trang lửng).
+- **Phiên sau bắt đầu từ:** người dùng đọc bản 13/12, gửi GVHD trước 21/12; slide + video thuyết trình; hẹn GVPB 21–26/12.
+
+### 2026-12-14 — phản biện gọn quyển theo bài khuôn, TLTK 30 → ~9
+- **Đã làm:** chọn bài khuôn Zevallos 2025 (Interspeech, [29]: Conformer vs ConMamba cùng cấu hình, ít tài nguyên, độ
+  chính xác câu ngắn → câu dài → hiệu quả); đọc Mở đầu, Ch3, Ch4, Kết luận ở vai GVHD; viết
+  `docs/khoa_luan/phan_bien_gon_quyen_2026-12-14.md` (8 nhận xét GV1–GV8, khung mới ~19.500 → ~15.000 từ, Ch3 xếp lại theo
+  Zevallos §5, danh mục giữ 9 mục + bảng xử lý 20 mục bỏ). Đã kiểm: [GuDao2023] có SSM/ZOH/dạng tích chập, [Gulati2020] §2.1
+  có PE tương đối kiểu Transformer-XL → thay được Gu2022, Dai2019, Vaswani ở Ch1. Chưa sửa md nào.
+- **Chờ người dùng:** Q1 (9 mục; Ali2025 giữ/bỏ), Q2 (nguồn công cụ: bảng Phụ lục A / chân trang / chỉ tên), Q3 (duyệt khung).
+- **Phiên sau bắt đầu từ:** có trả lời Q1–Q3 → sửa Mở đầu → Ch3 → Ch4 → Kết luận → Ch1 → danh mục, dựng lại; 16/12 slide;
+  17/12 báo cáo GVHD.
+- **(tiếp) Người dùng chốt:** Q1 giữ Ali2025 (TLTK 10 mục); Q2 cách (a) Bảng A.2 nguồn công cụ/mô hình/dữ liệu/phương pháp
+  dùng lại; Q3 duyệt khung nhưng **mục 3.6 ở lại Ch3** (không thêm phụ lục, phụ lục đã nhiều).
+- **Đã sửa (bản lưu trước sửa: `docs/khoa_luan/build/luu_2026-12-14/`):** danh mục 30 → 10 (đánh số lại theo chữ cái); Bảng
+  A.2 mới; Mở đầu (câu hỏi chính khớp 3 RQ, việc phụ gói một câu, mục 6 theo khuôn Zevallos + số long-context của họ, hai
+  khoảng trống, mục 7 theo RQ, [Ali2025] chuyển lên mục 3); Ch1/Ch2 đổi nguồn (Vaswani/Dai/Gu2022 → Gulati §2.1, GuDao §2,
+  đã kiểm PDF; bỏ vế "S4 để nhớ xa" vì GuDao không nói); 2.5 nhận đoạn tinh chỉnh Parakeet + câu độc lập GS2; Ch3: 3.1.4 gọn,
+  chuỗi dài 3.4.4 → **3.3.5** (trong Độ chính xác, theo Zevallos 5.2), 3.4.3 gộp vào 3.4.2, 3.6 bỏ tiểu mục, Tiểu kết bỏ
+  chuyện seed 42; hình Ch3 đánh lại (chuỗi dài = 3.2, cũ 3.2–3.4 → 3.3–3.5); Ch4: 4.1.2 bỏ câu FastConformer, thêm đối chiếu
+  long-context Zevallos (không giải thích nguyên nhân), 4.3 còn ~1,5 trang (ngữ cảnh tiêu đề thành dòng P4 Bảng 4.2, bỏ đoạn
+  giao diện), Tiểu kết gọn; Kết luận bỏ câu kê việc phụ và câu bên trong encoder ở đóng góp 3; tham chiếu mục ở Phụ lục
+  D/F, danh mục ký hiệu, đề cương sửa theo.
+- **Ràng buộc phát hiện khi dựng:** cắt xong thân văn còn 49 trang < sàn 50 của Mẫu 5 → khôi phục Hình 4.2 (WER–CPU) và
+  Hình 4.3 (trang nghe–đọc). Bản dựng `build/KhoaLuan_nhap.{docx,pdf}`: 84 trang, thân văn **50** (đúng sàn), 0 khóa thiếu,
+  Vale chỉ còn nhắc HoiRoiDap. Mục tiêu ~15.000 từ trong phản biện bỏ: không cắt thêm được (Ch1 chưa gọn vì lý do này).
+- **Phiên sau bắt đầu từ:** người dùng đọc `build/KhoaLuan_nhap.pdf` (Mở đầu mục 6–7, Ch3 3.3.4–3.4, 3.6, Ch4 4.1.2, 4.3, Bảng
+  A.2); đọc phần được trích của 10 tài liệu; 16/12 slide theo khung mới (`slide/kich_ban.md` chưa sửa), 17/12 báo cáo GVHD.
+- **(tiếp) Rà dấu trên tệp Word đã dựng:** nháy đôi (28 cặp) → chữ nghiêng (trong chú thích đã nghiêng: bỏ nháy); `~` → "khoảng"
+  trong văn, "≈" trong bảng; 13⅓ ms → khoảng 13,3 ms; nháy đơn sở hữu ở Abstract viết lại câu; `val_unseen` → **val-unseen**
+  (cùng kiểu clean-test; sửa cả nhãn trục Hình 3.3, `scripts/fig_wer_gpu_hours.py`, vẽ lại); placeholder Phụ lục G bỏ `_`.
+  Khoảng trắng lạ trong Word chỉ là chỗ công thức bị bỏ khi trích văn bản (md sạch); "....." là ô ngày ký biểu mẫu, giữ.
+  **Còn lại:** 45 dấu `_` (và `*` trong `configs/v2a/*.yaml`) ở các dòng "Nguồn: <đường dẫn>" Phụ lục A–E; Phụ lục D còn trỏ
+  `docs/notes/...`, thư mục chỉ có ở máy local, không nộp. Chờ người dùng quyết giữ hay bỏ các dòng nguồn này.
+- **(tiếp) Người dùng chốt bỏ dòng "Nguồn:" ở phụ lục:** bỏ mọi đường dẫn tệp ở Phụ lục A–F (kể cả `docs/notes/...` ở D.1,
+  `crossover.csv` ở E); câu mở phụ lục trỏ README; bảng đối chiếu bảng phụ lục → tệp kết quả thêm vào `README.md` (mục mới
+  trước "Cài đặt mamba-ssm"). Quét lại Word: `_`, nháy đôi/đơn, `~`, —, →, backtick đều 0; thân văn 50 trang. Skill
+  `van-phong-khoa-luan` 5b: `_` không dùng trong quyển, tên tập val-unseen.
+
+- **14/12 (lượt 2, đọc rà toàn quyển).** Hai tác tử đọc theo chương (mạch, câu thiếu/thừa, bút pháp, câu sinh viên phải
+  giải thích được) + rà toàn quyển. Đã áp sửa Mở đầu, Ch1–Ch4, Kết luận, Tóm tắt, Bảng A.2 (chi tiết:
+  `docs/khoa_luan/phan_bien_gon_quyen_2026-12-14.md` mục 7). Dựng lại: 87 trang, thân văn 53; 0 ký tự cấm, Vale sạch.
+  Bản dựng mới ở `build/KhoaLuan_nhap_0119.*` vì `KhoaLuan_nhap.docx` đang mở trong Word. Chờ người dùng: đọc mục 7
+  (16 câu dễ hỏi), quyết nháy “ ” hay giữ chữ nghiêng. Phiên sau: slide 16/12.
+
+- **14/12 (chốt tạm).** Người dùng: người hiệu đính viết "nhóm chúng tôi" (không "một người"); bỏ tiêu đề Tiểu kết, đoạn kết
+  là đoạn cuối chương; bốn đoạn kết viết lại bằng giọng người làm (người dùng chê bản dồn số là "giọng khách viết"); không
+  dùng dấu trừ `−` (U+2212), chỉ `-` (ghi `but-phap` §8b, `van-phong-khoa-luan` 5b; hai script hình tắt unicode_minus, vẽ
+  lại Hình 3.1, 3.2). Quyển 86 trang, thân văn 52; đã đẩy PDF + docx lên Drive thư mục `2026-12-14`
+. **Phiên sau:** sửa nốt theo ghi chú người
+  dùng đọc trên Drive (gồm rà đoạn mở chương, Mở đầu mục 7, Kết luận mục 1 theo giọng đoạn kết; nháy “ ” hay nghiêng còn chờ),
+  rồi làm slide (`slide/kich_ban.md`) trước 17/12.
+
+### 2026-12-16 — slide: đề xuất nội dung, phong cách cắt giấy, giới hạn
+- **Người dùng chốt:** quyển giữ như bản 14/12, sửa chữ để sau; làm slide, phong cách cắt giấy.
+- **Đã làm:** repo không có mẫu cắt giấy; lấy quy tắc từ `hugohe3/ppt-master` (MIT). Viết
+  `docs/khoa_luan/slide/chot_slide_2026-12-16.md` (13 slide, 14:00, ba trạm theo RQ; mục 2 kê số cũ lệch quyển) và dựng hai
+  slide mẫu .pptx bằng `slide/mau_cat_giay.py`, đã kết xuất bằng PowerPoint để kiểm.
+- **Sửa hướng cùng ngày:** người dùng nói rõ phong cách là **Vox** (cắt dán tư liệu), nội dung theo SCQA, trình bày phải chặt.
+  Viết lại bản chốt (SCQA · Assertion–Evidence · Toulmin, câu nối, mốc giờ, bảng chỗ dễ bị bắt bẻ); ba slide mẫu mới bằng
+  `slide/mau_vox.py`, thay hai mẫu cắt giấy trên. Người dùng xem xong muốn **sạch hơn, xanh dương** → `slide/mau_vox_sach.py`; rồi
+  muốn giữ mép xé, nhiều lớp giấy, không băng dính → `slide/mau_vox_lop.py` (mẫu hiện hành).
+- **Phiên sau bắt đầu từ:** người dùng duyệt ba điểm ở mục 8 tệp trên → viết lại `kich_ban.md` → dựng đủ deck.
+
+### 2026-12-18 — trang tóm tắt để báo cáo cuối với GVHD (19/12)
+- **Đã làm:** so quyển 14/12 với báo cáo 07/11; dựng trang chiếu `docs/notes/de_cuong_gvhd/gap_thay_2026-12-19/tom_tat_2026-12-19.html`
+  (ảnh nhúng sẵn, 12 mục; bản `.pdf` 14 trang dự phòng; dựng bằng `build_tom_tat.py` cùng thư mục, chỉ local). Số lấy từ bản ghép
+  14/12. Không sửa quyển.
+- **Chốt:** không chốt gì. Trang nêu bốn điều xin ý kiến GVHD: tên đề tài, ký đề cương, ý về hình audio dài hôm 07/11, chỗ cần sửa.
+- **Phiên sau bắt đầu từ:** ghi lại ý GVHD ngày 19/12, sửa md và dựng lại quyển, gửi file mềm trước 21/12.
+- **(19/12) Sửa trang tóm tắt theo người dùng:** bỏ dòng đính chính Parakeet và trang xin ý kiến (kèm lịch); trang "Rút ra" thay
+  bằng nội dung Ch4 (4.1.1–4.1.3, đánh đổi 4.2, giới hạn 4.4, đoạn kết); thêm trang "Khóa luận đã làm" (12 dòng); cuối trang kẹp
+  nguyên văn 23 bảng của quyển (pandoc từ `khoa_luan_ghep.md`). PDF 29 trang.
+
+### 2026-12-21 — sửa quyển theo góp ý GVHD
+- **Góp ý:** mục lục chưa cho thấy phương pháp; nhiều công thức, phải giải thích được; có thể thiếu trang, đưa phụ lục lên
+  (biên bản: `docs/notes/de_cuong_gvhd/gap_thay_2026-12-19/bien_ban_gop_y.md`). Đề cương chưa ký.
+- **Người dùng chốt và đã làm:** Ch2 đổi thành "Phương pháp nghiên cứu", nhận mục 3.1, 3.2 cũ làm 2.7, 2.8, thêm Bảng 2.1 (thiết kế
+  nghiên cứu); Ch3 thành "Kết quả thực nghiệm" (3.3–3.6 cũ → 3.1–3.4); công thức đánh số 29 → 15, mỗi công thức có lời đọc;
+  Bảng A.1 → 2.5, E.1 → 3.6, Hình F.1/F.2 → 3.6/3.8, ngưỡng lọc → 2.7.2; Mở đầu mục 7 thêm đóng góp; tên chương trong đề
+  cương khớp theo. Phụ lục còn A–F. Bản md trước khi sửa: `build/luu_2026-12-21/`.
+- **Kiểm:** mọi tham chiếu mục/bảng/hình/công thức trỏ đúng; không mất hay đổi số thập phân, trích dẫn nào so với bản 14/12. Hình 2.2
+  và hình quy trình công cụ vẽ lại vì có in số công thức, số mục cũ.
+- **Phiên sau bắt đầu từ:** người dùng đọc lại, gửi thầy; slide theo bố cục mới.
+- **(21/12, lượt 2) Rà lỗi nhỏ theo người dùng:** đổi mọi `–` thành `-` (quyển và chữ trong hình; luật ghi ở skill 5b, `but-phap` §8c).
+  Lỗi thật đã sửa: Hình 3.5 vẽ 10 ms theo một seed cũ, nay trung bình ba seed khớp Bảng 3.1; độ trễ Conformer PE 10 ms ghi 31 ms, đúng là
+  30 (đo 30,47); danh mục ký hiệu trỏ mục 3.6 không còn; Hình 3.7 dấu phẩy thập phân và khung chú giải che đường; dấu thanh, chữ nội bộ
+  trong hình; số âm bị ngắt dòng sau dấu trừ (`keep_hyphens` trong script dựng). Tuần 15 của đề cương giữ nguyên theo người dùng.
+- **(21/12, lượt 3) Rà chỗ lặp và sai ý:** sửa các câu nói quá bảng số: "lỗi phần lớn rơi vào từ ngoại" (thật ra 21-23% lỗi mô hình); "ba
+  encoder không phân biệt được kể cả chuỗi dài" (D.3 có cặp B1 - ConExt phân biệt được); câu "theo đúng tiêu chí" cho seed 42 (2.8.3 đòi
+  thêm hiệu > 2 điểm khi một seed); "ba encoder chỉ khác nhau ở phần trộn" (B1 còn bỏ FFN, tích chập). Bỏ ý lặp ở 2.8.1-2.8.3, 3.1.3, Bảng 3.4,
+  Bảng 3.5 (đổi tên), 3.2.2, 3.3.2, 4.2, Mở đầu mục 7, Kết luận mục 3. Bản trước khi sửa: `build/luu_2026-12-21c/`.
+
+### 2026-12-21 (lượt 4): rà ba vai, sửa theo mục người dùng duyệt
+- Nhận xét: `docs/khoa_luan/ra_soat_ba_vai_2026-12-21.md` (local). Đã sửa vào quyển: A1 (bỏ câu "chốt trước khi có số" lặp ở Mở đầu 3 và
+  Kết luận 3, giữ ở 2.8.3; Phụ lục C nói rõ quy tắc dấu thanh thêm sau lần chấm đầu), A2 (2.7.2: vai trò clean-test / val-unseen), B1 ở 4.1.1
+  và Kết luận 2 ý 2, B2 (Kết luận 2 ý 3), B3 (3.2.1). Bản lưu trước khi sửa: `build/luu_2026-12-21d/`.
+- Người dùng xác nhận: clean-test do **một nhóm** hiệu đính một lượt, giữ "nhóm chúng tôi"; ghi chú cũ trong `docs/notes` còn viết "một người".
+- 22/12: người dùng duyệt và đã sửa câu cuối Ch3, A4 (CPU, Kết luận 1); **không thêm** B4 (3.3.2). Phụ lục C chỉ nêu cách làm của quy tắc dấu
+  thanh, bỏ mức ảnh hưởng và mốc thêm (chi tiết ở note chấm clean-test 15/10). Bản mới nhất: `build/KhoaLuan_2026-12-22.{docx,pdf}` (82 trang).
+- 22/12: người dùng chốt: có bạn giúp nghe hiệu đính nên giữ "nhóm chúng tôi"; lời cam đoan "của riêng em" giữ nguyên, **không thêm** giải thích hay lời
+  cảm ơn về việc này. Đã đọc lại toàn văn; sửa câu chữ 3.2.1 và Kết luận 4.
+- **Còn chờ người dùng:** câu "không có lợi trên câu ngắn, hoặc trên CPU" (Kết luận 1); câu "khoảng 30 câu là đủ để bắt đầu" (4.4); "một người hiệu
+  đính" trong `docs/notes`.
+- **22/12, đóng quyển:** soát chính tả từng âm tiết, đối chiếu Mẫu 5 (khổ giấy, lề, phông, cỡ chữ, thứ tự phần), mục lục khớp số trang. Sửa trình
+  bày: đề mục đề cương không trơ cuối trang (`build_thesis_docx.py`), rút tên Bảng D.1, D.2. Bản nộp: `build/KhoaLuan_2026-12-22.{docx,pdf}`.
+  Còn làm tay: chữ ký, ngày tháng, đĩa CD. Phiên sau: slide và `hoi_dap_bao_ve.md` theo bản này.
+- **22/12 (khuya): người dùng báo đã nộp quyển.** Coi `build/KhoaLuan_2026-12-22.{docx,pdf}` là bản đã nộp, không ghi đè; sửa thêm thì ra tên mới.
+  Ngày 22/12 gặp GVHD buổi cuối (chính thức). **Phiên sau (sáng 22/12):** chuẩn bị buổi gặp: kịch bản ngắn, câu thầy dễ hỏi, việc cần thầy ký/xác
+  nhận; đối chiếu `hoi_dap_bao_ve.md` và slide với bản đã nộp.
+- Tên tệp đã nộp (người dùng đổi tên từ `KhoaLuan_2026-12-22`, trùng từng byte bản dựng cuối): `build/<MSSV> - <họ tên> SV1.{docx,pdf}`, đã lên Drive.
+- 22/12 chiều: bản nộp (PDF + docx) lên Drive thư mục khóa luận, thư mục con `2026-12-22`.

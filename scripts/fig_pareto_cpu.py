@@ -82,7 +82,7 @@ def main() -> None:
         ax.errorbar(x, mean, yerr=[[mean - lo], [hi - mean]], fmt="o", ms=9, color=color, ecolor=color,
                     elinewidth=2, capsize=6, capthick=2, zorder=3)
         dx, dy, ha, va = offsets[m]
-        ax.annotate(f"{label}\n{vn(mean)} % · {vn(x)} phút", (x, hi if m == "mamba" else mean),
+        ax.annotate(f"{label}\n{vn(mean)}% · {vn(x)} phút", (x, hi if m == "mamba" else mean),
                     xytext=(dx, dy), textcoords="offset points", ha=ha, va=va, fontsize=10, color=color,
                     weight="bold", linespacing=1.3)
     ax.set_xlim(0, 8.4)

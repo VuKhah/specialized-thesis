@@ -9,15 +9,18 @@ swap:
   'tự chú ý': attention
   'tìm kiếm chùm': beam search
   'giải mã tham lam': greedy decoding
-  'bộ mã hoá': encoder
+  'bộ mã hóa': encoder
   'bộ giải mã': hệ giải mã
   'tích chập theo chiều sâu|theo chiều sâu': depthwise
   'tích chập điểm': tích chập pointwise
   'giữ bậc không': zero-order hold
-  'chuẩn hoá lớp': LayerNorm (LN)
-  'chuẩn hoá theo lô': BatchNorm (BN)
+  'chuẩn hóa lớp': LayerNorm (LN)
+  'chuẩn hóa theo lô': BatchNorm (BN)
   'đơn vị tuyến tính có cổng': GLU
   'độ chính xác hỗn hợp': mixed precision
-  'tiền chuẩn hoá': pre-norm
+  'tiền chuẩn hóa': pre-norm
   'nhánh tắt': kết nối tắt
   'bước khởi động': bước warmup
+  'tiến\s*[–-]\s*lùi': forward–backward
+  '(attention|tự chú ý) nhiều đầu': multi-head self-attention (MHSA)
+  'mạng truyền thẳng': FFN

@@ -562,8 +562,7 @@ def cmd_figures(_args) -> None:
                              gridspec_kw={"height_ratios": [1.3] + [1] * 6, "hspace": 0.6})
     axes[0].imshow(logmel, origin="lower", aspect="auto", cmap="magma", extent=(0, logmel.shape[1] * 0.01, 0, 80))
     axes[0].set_ylabel("kênh mel", fontsize=8, color=INK2)
-    axes[0].set_title(f"Log-mel câu minh hoạ (dòng 1 của utterances.tsv, {utt['split']}:{utt['index']}, "
-                      f"{vi_num(dur, 1)} s); chữ phía trên = từ theo căn chỉnh greedy của B1 40 ms", fontsize=8.5,
+    axes[0].set_title(f"Log-mel của câu minh họa ({vi_num(dur, 1)} s); chữ phía trên: từ theo căn chỉnh greedy của B1 40 ms", fontsize=8.5,
                       color=INK, loc="left", pad=34)
     axes[0].tick_params(colors=INK2, labelsize=7)
     lab_b1 = traces["b1_40"][0]
@@ -609,8 +608,8 @@ def cmd_figures(_args) -> None:
     ext = (0, span, span, 0)
     norm = LogNorm(vmin=1e-4, vmax=1)
     panels = [(conf_mat, f"Conformer PE 40 ms · lớp {c_mid}/{c_layers}\ntrung bình 4 đầu (softmax)"),
-              (hid["xuoi"], f"B1 40 ms · lớp {b1_mid}/{b1_layers} xuôi\n|α| chuẩn hoá theo hàng, TB 512 kênh"),
-              (hid["nguoc"], f"B1 40 ms · lớp {b1_mid}/{b1_layers} ngược\n|α| chuẩn hoá theo hàng, TB 512 kênh")]
+              (hid["xuoi"], f"B1 40 ms · lớp {b1_mid}/{b1_layers} xuôi\n|α| chuẩn hóa theo hàng, TB 512 kênh"),
+              (hid["nguoc"], f"B1 40 ms · lớp {b1_mid}/{b1_layers} ngược\n|α| chuẩn hóa theo hàng, TB 512 kênh")]
     for ax, (m, title) in zip(axes, panels):
         im = ax.imshow(np.clip(m, 1e-6, None), cmap="viridis", norm=norm, extent=ext, interpolation="nearest")
         ax.set_title(title, fontsize=8, color=INK, loc="left")

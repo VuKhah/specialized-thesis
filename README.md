@@ -111,6 +111,23 @@ hoặc `--resume_from`; `--no_resume` để train lại. Train thử một shard
 `--train_manifests train_shard0 --epochs 5`. Trên Windows đặt
 `PYTHONIOENCODING=utf-8` khi chạy script in tiếng Việt.
 
+## Đối chiếu bảng số liệu khóa luận với tệp kết quả
+
+Quyển khóa luận không ghi đường dẫn tệp; số trong các bảng dưới đây lấy từ các tệp sau.
+
+| Bảng / mục | Tệp |
+|---|---|
+| 2.5 (công thức huấn luyện, tinh chỉnh, giải mã) | `configs/v2a/*.yaml`, `src/training/finetune_parakeet.py`, `src/evaluation/lm_decode.py` |
+| B.1 (WER từng lần chạy 40 ms) | `reports/results/clean_test_scored_2026-10-16_chung/results.json`, `reports/results/gs2_scored_2026-10-19/results.json` |
+| B.2 (WER từng lần chạy 10 ms) | `reports/results/clean_test_scored_2026-11-14_seed10ms/results.json`, `reports/results/gs2_scored_2026-11-14_seed10ms/results.json` |
+| B.3 (chi phí huấn luyện) | `reports/results/rq2_tables_2026-10-16/table_3_6_train_cost_per_seed.csv`, `reports/results/seed_10ms_2026-11-12/` |
+| C.1 (cách viết thay thế) | `configs/scoring/alt_spellings.tsv` |
+| D.1 (chọn tham số LM trên val-unseen) | `docs/notes/ket_qua/glued_words_2026-10-15.md` |
+| Bảng so cặp GigaSpeech 2 có LM (Phụ lục D) | `reports/results/gs2_scored_2026-10-19/results.json` (khóa `paired_40ms_3seed`) |
+| D.2 (ngữ cảnh tiêu đề) | `reports/results/bias_title_2026-10-27/` |
+| 3.6 (độ trễ, bộ nhớ theo độ dài) | `reports/results/rq2_tables_2026-10-16/` (`numerics.md`, `table_3_7_inference.csv`, `crossover.csv`) |
+| Phụ lục E (kiểm tra cài đặt, Bảng E.1 M1/M2) | `reports/results/mamba_blackbox_2026-10-27/checks.json`, `reports/results/mamba_blackbox_2026-10-27/m1_m2.csv` |
+
 ## Cài đặt `mamba-ssm`
 
 `mamba-ssm` cần biên dịch CUDA kernel (`causal-conv1d` + `selective_scan`).

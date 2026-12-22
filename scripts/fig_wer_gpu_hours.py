@@ -108,17 +108,17 @@ def main():
         ax.set_ylim(10, Y_MAX)
         ax.set_xlim(0, None)
         ax.set_title(title, fontsize=9, color=INK, loc="left")
-        ax.set_xlabel("GPU-giờ tích luỹ (giờ tường, 2×T4)", fontsize=8, color=INK2)
+        ax.set_xlabel("GPU-giờ tích lũy (giờ tường, 2×T4)", fontsize=8, color=INK2)
         ax.yaxis.set_major_locator(matplotlib.ticker.MultipleLocator(4))
         ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:.0f}"))
         ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}".replace(".", ",")))
-    axes[0].set_ylabel("WER val_unseen (%), nhãn giả", fontsize=8, color=INK2)
+    axes[0].set_ylabel("WER val-unseen (%), nhãn giả", fontsize=8, color=INK2)
 
     handles = [matplotlib.lines.Line2D([], [], color=ENC[e][1], ls=ENC[e][2], marker=ENC[e][3], ms=5, lw=1.2,
                                        label=ENC[e][0]) for e in ENC]
-    handles += [matplotlib.lines.Line2D([], [], color=INK2, lw=2.0, label=f"pha giảm LR (ep{DECAY_FROM}–37)"),
+    handles += [matplotlib.lines.Line2D([], [], color=INK2, lw=2.0, label=f"giảm tốc độ học (epoch {DECAY_FROM}-37)"),
                 matplotlib.lines.Line2D([], [], ls="none", marker="o", ms=4, mfc="white", mec=INK2,
-                                        label="rẽ nhánh từ v1 ep29")]
+                                        label="huấn luyện tiếp từ epoch 29")]
     fig.legend(handles=handles, loc="lower center", ncol=6, fontsize=7, frameon=False, handlelength=2.4,
                columnspacing=1.0, bbox_to_anchor=(0.5, 0.0))
     fig.tight_layout(rect=(0, 0.08, 1, 1), w_pad=1.5)

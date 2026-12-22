@@ -84,7 +84,7 @@ def fig_ctc(out: Path) -> None:
         ax.text(0.5, -0.30, "π = (" + ", ".join(path) + ")", transform=ax.transAxes, ha="center", fontsize=9)
         ax.text(0.5, -0.40, "gộp lặp: (" + ", ".join(merged) + ")", transform=ax.transAxes, ha="center", fontsize=9,
                 color=MUTED)
-        ax.text(0.5, -0.50, "xoá rỗng: (" + ", ".join(final) + ")", transform=ax.transAxes, ha="center", fontsize=9)
+        ax.text(0.5, -0.50, "xóa rỗng: (" + ", ".join(final) + ")", transform=ax.transAxes, ha="center", fontsize=9)
     axes[0].set_ylabel("chuỗi mở rộng", fontsize=9)
     fig.subplots_adjust(bottom=0.32, wspace=0.12)
     fig.savefig(out / "fig_1_1_ctc_gop.png", dpi=200, bbox_inches="tight", facecolor="white")
@@ -149,13 +149,13 @@ def fig_bimamba(out: Path) -> None:
     arrow(ax, (3.9, 2.75), (4.4, 2.75)); arrow(ax, (7.0, 2.75), (7.5, 2.75))
     ax.plot([7.8, 10.2], [7.25, 7.25], color=INK, lw=1.1); arrow(ax, (10.2, 7.25), (10.2, 5.45))
     ax.plot([8.8, 10.2], [2.75, 2.75], color=INK, lw=1.1); arrow(ax, (10.2, 2.75), (10.2, 4.55))
-    ax.text(5.6, 0.9, "hai nhánh có phép chiếu vào–ra riêng", ha="center", fontsize=8.5, color=MUTED, style="italic")
+    ax.text(5.6, 0.9, "hai nhánh có phép chiếu vào-ra riêng", ha="center", fontsize=8.5, color=MUTED, style="italic")
     # Phải: đảo cả chuỗi so với đảo theo độ dài thật, câu 2 dài 4 khung + 2 khung đệm
     x0 = 17.0
     ax.text(19.7, 9.5, "(b) Đảo câu 2 trong lô (4 khung thật + 2 đệm)", ha="center", fontsize=10)
     frames(ax, x0, 7.2, ["x1", "x2", "x3", "x4", "đệm", "đệm"], "câu 2 trong lô")
     frames(ax, x0, 4.6, ["đệm", "đệm", "x4", "x3", "x2", "x1"], "đảo cả chuỗi")
-    frames(ax, x0, 2.0, ["x4", "x3", "x2", "x1", "đệm", "đệm"], "đảo theo độ dài thật (2.2)")
+    frames(ax, x0, 2.0, ["x4", "x3", "x2", "x1", "đệm", "đệm"], "đảo theo độ dài thật")
     ax.text(x0 + 2.7, 1.2, "khung đệm (xám) luôn đứng sau mọi khung thật", ha="center", fontsize=8.5, color=MUTED,
             style="italic")
     fig.savefig(out / "fig_2_2_bimamba.png", dpi=200, bbox_inches="tight", facecolor="white")
@@ -186,10 +186,10 @@ def fig_layers(out: Path) -> None:
     column(ax, 0, "B1", [("LN", C_SHARED, False),
                          ("Mamba$_f$  ‖  R → Mamba$_b$ → R", C_MAMBA, True)], 14)
     column(ax, 7, "ConExtBiMamba", [("½ FFN", C_SHARED, True), ("LN → BiMamba", C_MAMBA, True),
-                                    ("Conv (xoá đệm)", C_SHARED, True), ("½ FFN", C_SHARED, True),
+                                    ("Conv (xóa đệm)", C_SHARED, True), ("½ FFN", C_SHARED, True),
                                     ("LN", C_SHARED, False)], 6)
     column(ax, 14, "Conformer PE", [("½ FFN", C_SHARED, True), ("LN → MHSA + PE tương đối", C_MHSA, True),
-                                    ("Conv (xoá đệm)", C_SHARED, True), ("½ FFN", C_SHARED, True),
+                                    ("Conv (xóa đệm)", C_SHARED, True), ("½ FFN", C_SHARED, True),
                                     ("LN", C_SHARED, False)], 8)
     ax.text(9.65, 2.75, "⊕: cộng nối tắt sau mô-đun   ·   xám: mô-đun dùng chung mã", ha="center", fontsize=8.5,
             color=MUTED, style="italic")

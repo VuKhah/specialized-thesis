@@ -6,7 +6,7 @@ cập nhật trường (mục lục, danh mục hình/bảng), xuất PDF, đế
 Chạy từ gốc repo:  python scripts/build_thesis_docx.py [--no-word]
 Đầu ra: docs/khoa_luan/build/ (thư mục đã gitignore).
 
-Thông tin cá nhân (bìa, phiếu nhận xét, tên GVHD ở lời cam đoan/cám ơn) đọc từ docs/khoa_luan/bia.json, không nằm
+Thông tin cá nhân (bìa, phiếu nhận xét, tên GVHD ở lời cam đoan/cảm ơn) đọc từ docs/khoa_luan/bia.json, không nằm
 trong repo public. Trường để trống thì in ô tô vàng và cuối lần chạy liệt kê mọi chỗ còn chờ điền.
 """
 import argparse
@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 from docx import Document
-from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT, WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_COLOR_INDEX, WD_TAB_ALIGNMENT, WD_TAB_LEADER
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
@@ -85,9 +85,9 @@ def load_bia() -> dict:
 
 
 def load_cite_map() -> dict[str, int]:
-    """Bảng đổi khoá nháp → số nằm sau dấu `---` của danh mục TLTK."""
+    """Bảng đổi khóa nháp → số nằm sau dấu `---` của danh mục TLTK."""
     text = (KL / "danh_muc_tai_lieu_tham_khao.md").read_text(encoding="utf-8")
-    table = text.split("## Bảng đổi khoá nháp sang số", 1)[1].split("\n## ", 1)[0]
+    table = text.split("## Bảng đổi khóa nháp sang số", 1)[1].split("\n## ", 1)[0]
     pairs = re.findall(r"\|\s*([^|\s]+)\s*\|\s*(\d+)\s*\|", table)
     return {k: int(n) for k, n in pairs}
 
@@ -95,7 +95,7 @@ def load_cite_map() -> dict[str, int]:
 def convert_citations(text: str, cmap: dict[str, int], missing: set) -> str:
     def repl(m):
         inner = m.group(1)
-        # nhiều khoá viết "[A; B]" hoặc "[A, B]"; CI kiểu "[−3,6; −1,7]" không khớp khoá nên giữ nguyên
+        # nhiều khóa viết "[A; B]" hoặc "[A, B]"; CI kiểu "[−3,6; −1,7]" không khớp khóa nên giữ nguyên
         parts = [p.strip() for p in re.split(r"[;,]", inner)]
         if parts[0] not in cmap:
             if re.fullmatch(r"[A-Z][\wÀ-ỹ]*\d{4}\w*", parts[0]):
@@ -193,8 +193,9 @@ def assemble(cmap, missing) -> str:
     parts = [COVER_MARK, REVIEW_MARK["hd"], REVIEW_MARK["pb"]]
     for _, p in FRONT:
         parts.append(preprocess(p, cmap, missing) if p.exists() else placeholder_page(p.stem.upper(), "Chưa có tệp"))
-    parts.append(placeholder_page(
-        "ĐỀ CƯƠNG KHOÁ LUẬN",
+    de_cuong = KL / "de_cuong" / "de_cuong.md"  # đề cương in thẳng vào quyển, GVHD ký trên bản in (Mẫu 5)
+    parts.append(preprocess(de_cuong, cmap, missing) if de_cuong.exists() else placeholder_page(
+        "ĐỀ CƯƠNG KHÓA LUẬN",
         "Thay trang này bằng bản photo đề cương chi tiết có chữ ký của GVHD và sinh viên (Mẫu 5)"))
     parts.append(f"# MỤC LỤC\n\n{FIELD_MARK['TOC']}\n")
     parts.append(f"# DANH MỤC HÌNH\n\n{FIELD_MARK['LOF']}\n")
@@ -345,13 +346,14 @@ def equation_tables(doc):
         if omp is None:
             print(f"  ! không thấy công thức trước nhãn ({m.group(1)})")
             continue
-        tbl = doc.add_table(rows=1, cols=2)
+        # _plain_table ghi cả lưới cột (thiếu thì Word chia đôi trang, ô công thức chỉ ~8 cm nên công thức bị bẻ dòng)
+        # và bỏ kiểu "Table" (kẻ đường dưới hàng đầu)
+        tbl = _plain_table(doc, 1, 2, widths_cm=(14.5, 1.5))
         table_borders(tbl, on=False)
-        tbl.autofit = False
-        widths = (Cm(14.5), Cm(1.5))
-        for c, w in zip(tbl.rows[0].cells, widths):
-            c.width = w
+        for c in tbl.rows[0].cells:
             tcPr = c._tc.get_or_add_tcPr()
+            for old in tcPr.findall(qn("w:vAlign")):
+                tcPr.remove(old)
             va = OxmlElement("w:vAlign"); va.set(qn("w:val"), "center"); tcPr.append(va)
         c0, c1 = tbl.rows[0].cells
         c0.paragraphs[0]._p.append(omp)
@@ -484,21 +486,21 @@ def cover_table(doc, anchor, info):
         lp.add_run().add_picture(str(logo), height=Cm(3.2))
     else:
         _write(lp, [("[LOGO TRƯỜNG]", False, False, True)], 13, C, before=24, after=60)
-        PENDING.append("LOGO TRƯỜNG (đường dẫn ảnh trong bia.json, khoá \"logo\")")
+        PENDING.append("LOGO TRƯỜNG (đường dẫn ảnh trong bia.json, khóa \"logo\")")
     for i, sv in enumerate(info["sinh_vien"]):
         name, p1 = _value(sv.get("ho_ten", ""), "HỌ VÀ TÊN SINH VIÊN")
         mssv, p2 = _value(sv.get("mssv", ""), "MSSV")
-        _write(cell.add_paragraph(), [(name.upper(), True, False, p1), (" – ", True, False, False), (mssv, True, False, p2)],
-               14, C, before=54 if i == 0 else 0)
-    _write(cell.add_paragraph(), [("Đề tài:", False, False, False)], 14, WD_ALIGN_PARAGRAPH.LEFT, before=60, left_cm=0.8)
+        _write(cell.add_paragraph(), [(name.upper(), True, False, p1), (" - ", True, False, False), (mssv, True, False, p2)],
+               14, C, before=36 if i == 0 else 0)
+    _write(cell.add_paragraph(), [("Đề tài:", False, False, False)], 14, WD_ALIGN_PARAGRAPH.LEFT, before=40, left_cm=0.8)
     title, pt = _value(info["ten_de_tai"], "TÊN ĐỀ TÀI")
     _write(cell.add_paragraph(), [(title.upper(), True, False, pt)], 18, C, before=18, line=1.3, left_cm=0.5)
-    _write(cell.add_paragraph(), [(info["loai"], True, False, False)], 14, C, before=110)
+    _write(cell.add_paragraph(), [(info["loai"], True, False, False)], 14, C, before=70)
     _write(cell.add_paragraph(), [("GIÁO VIÊN HƯỚNG DẪN", True, False, False)], 14, C, before=40)
     gv, pg = _value(info["gvhd"], "HỌC HÀM, HỌC VỊ, HỌ TÊN GVHD")
     _write(cell.add_paragraph(), [(gv.upper(), True, False, pg)], 14, C)
-    nk, pn = _value(info["nien_khoa"], "xxxx – yyyy")
-    _write(cell.add_paragraph(), [("KHÓA ", True, False, False), (nk, True, False, pn)], 13, C, before=120, after=12)
+    nk, pn = _value(info["nien_khoa"], "xxxx - yyyy")
+    _write(cell.add_paragraph(), [("KHÓA ", True, False, False), (nk, True, False, pn)], 13, C, before=70, after=12)
     anchor._p.addprevious(tbl._tbl)
 
 
@@ -514,7 +516,7 @@ def review_form(doc, anchor, info, role, page_break):
     C, L = WD_ALIGN_PARAGRAPH.CENTER, WD_ALIGN_PARAGRAPH.LEFT
     left, right = head.rows[0].cells
     for cell, lines in ((left, [(info["truong_ngan"], True), (info["khoa_ngan"], True), ("*******", False)]),
-                        (right, [("CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM", True), ("Độc lập – Tự do – Hạnh phúc", True),
+                        (right, [("CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", True), ("Độc lập - Tự do - Hạnh phúc", True),
                                  ("*******", False)])):
         for i, (text, bold) in enumerate(lines):
             p = cell.paragraphs[0] if i == 0 else cell.add_paragraph()
@@ -546,7 +548,7 @@ def review_form(doc, anchor, info, role, page_break):
         for _ in range(n):
             _write(_new_para(doc, anchor), [("\t", False, False, False)], 13, L, line=1.5, tab=dots)
     sign = "Giáo viên hướng dẫn" if role == "hd" else "Giáo viên phản biện"
-    _write(_new_para(doc, anchor), [("Tp. Hồ Chí Minh, ngày ..... tháng ..... năm 20.....", False, True, False)],
+    _write(_new_para(doc, anchor), [("TP. Hồ Chí Minh, ngày ..... tháng ..... năm 20.....", False, True, False)],
            13, C, before=12, left_cm=7)
     _write(_new_para(doc, anchor), [(sign, True, False, False)], 13, C, left_cm=7)
     _write(_new_para(doc, anchor), [("(Ký và ghi rõ họ tên)", False, True, False)], 13, C, left_cm=7)
@@ -569,6 +571,50 @@ def front_pages(doc, info):
     return COVER_MARK in marks
 
 
+def merge_same_rows(tbl, col):
+    """Kế hoạch theo tuần (Mẫu 4): các tuần liền nhau cùng công việc thì gộp ô theo chiều dọc."""
+    rows = tbl.rows[1:]
+    i = 0
+    while i < len(rows):
+        j = i
+        txt = rows[i].cells[col].text.strip()
+        while j + 1 < len(rows) and txt and rows[j + 1].cells[col].text.strip() == txt:
+            j += 1
+        if j > i:
+            for r in rows[i + 1:j + 1]:
+                cell = r.cells[col]
+                for para in cell.paragraphs[1:]:
+                    para._p.getparent().remove(para._p)
+                for run in list(cell.paragraphs[0].runs):
+                    run._r.getparent().remove(run._r)
+            top = rows[i].cells[col].merge(rows[j].cells[col])
+            for para in top.paragraphs[1:]:
+                if not para.text.strip():
+                    para._p.getparent().remove(para._p)
+            top.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
+        i = j + 1
+
+
+def keep_hyphens(doc):
+    """Gạch nối trong số âm và khoảng số thành gạch không ngắt dòng của Word: "[-27,0" không bị tách thành "[-" / "27,0"."""
+    pat = re.compile(r"(?<![\w-])-(?=\d)|(?<=\d)-(?=\d)")
+    for t in list(doc.element.body.iter(qn("w:t"))):
+        run, parts = t.getparent(), pat.split(t.text or "")
+        style = run.find(qn("w:rPr") + "/" + qn("w:rStyle"))
+        if len(parts) == 1 or run.tag != qn("w:r") or run.getparent().tag == qn("w:hyperlink") \
+                or (style is not None and style.get(qn("w:val")) == "VerbatimChar"):
+            continue
+        new = []
+        for i, s in enumerate(parts):
+            if i:
+                new.append(OxmlElement("w:noBreakHyphen"))
+            if s:
+                e = OxmlElement("w:t"); e.text = s; e.set(qn("xml:space"), "preserve"); new.append(e)
+        for e in new:
+            t.addprevious(e)
+        run.remove(t)
+
+
 def postprocess(path: Path):
     doc = Document(path)
     style_document(doc)
@@ -577,8 +623,40 @@ def postprocess(path: Path):
     for tbl in doc.tables:
         if len(tbl.columns) == 2 and tbl.rows[0].cells[1].text.startswith("("):
             continue
+        if tbl.rows[0].cells[0].text.strip().startswith("Ý KIẾN CỦA GIÁO VIÊN HƯỚNG DẪN"):
+            table_borders(tbl, on=False)  # khối chữ ký đề cương (Mẫu 4) không kẻ khung
+            tblPr = tbl._tbl.tblPr  # bỏ kiểu "Table" của pandoc (kẻ đường dưới hàng đầu), như _plain_table
+            for tag in ("w:tblStyle", "w:tblLook"):
+                e = tblPr.find(qn(tag))
+                if e is not None:
+                    tblPr.remove(e)
+            look = OxmlElement("w:tblLook")
+            for k, v in (("w:val", "0000"), ("w:firstRow", "0"), ("w:lastRow", "0"), ("w:firstColumn", "0"),
+                         ("w:lastColumn", "0"), ("w:noHBand", "1"), ("w:noVBand", "1")):
+                look.set(qn(k), v)
+            tblPr.append(look)
+            tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+            for row in tbl.rows:
+                for c in row.cells:
+                    for p in c.paragraphs:
+                        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                        for r in p.runs:
+                            r.font.size = Pt(13)
+            for c in tbl.rows[0].cells:
+                for p in c.paragraphs:
+                    for r in p.runs:
+                        r.bold = True
+                        r.font.size = Pt(12)
+            for c in tbl.rows[-1].cells:  # chừa chỗ ký phía trên dòng họ tên
+                for p in c.paragraphs:
+                    p.paragraph_format.space_before = Pt(60)
+            continue
         table_borders(tbl, on=True)
         tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+        if [c.text.strip() for c in tbl.rows[0].cells] == ["Thời gian", "Công việc", "Ghi chú"]:
+            merge_same_rows(tbl, col=1)
+        for row in tbl.rows:  # một hàng không bị cắt đôi qua hai trang
+            row._tr.get_or_add_trPr().insert(0, OxmlElement("w:cantSplit"))
         for c in tbl.rows[0].cells:
             for p in c.paragraphs:
                 for r in p.runs:
@@ -586,11 +664,32 @@ def postprocess(path: Path):
     has_cover = front_pages(doc, BIA)
 
     in_refs = False
+    prev = None
     for p in doc.paragraphs:
+        if p.style.name == "Heading 1" and prev is not None and prev.style.name == "DeCuongDau":
+            # dòng trường/khoa của đề cương đứng trên tiêu đề nên ngắt trang chuyển lên dòng đó
+            prev.paragraph_format.page_break_before = True
+            prev.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            prev.paragraph_format.first_line_indent = Cm(0)
+            p.paragraph_format.page_break_before = False
+        if p.text.strip():
+            prev = p
+        if p.text.startswith("Họ và tên SV thực hiện:"):  # khối thông tin đề cương có ngắt dòng, canh đều sẽ giãn chữ
+            p.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            p.paragraph_format.first_line_indent = Cm(0)
+        runs = [r for r in p.runs if r.text.strip()]
+        if runs and all(r.bold for r in runs) and len(p.text) < 60 and p.style.name in ("Body Text", "First Paragraph"):
+            p.paragraph_format.keep_with_next = True  # đề mục in đậm của đề cương không nằm trơ cuối trang
         if p.style.name == "Heading 1":
             in_refs = p.text.strip().startswith("DANH MỤC TÀI LIỆU THAM KHẢO")
         elif in_refs and p.text.strip():
             p.style = doc.styles["TaiLieu"]
+        elif p.style.name == "Compact":
+            # danh sách ngoài bảng là nội dung (Mẫu 5: 13, dãn 1,5); Compact 12/đơn chỉ hợp cho ô bảng
+            p.paragraph_format.line_spacing = 1.5
+            p.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+            for r in p.runs:
+                r.font.size = Pt(13)
 
     instr = {
         FIELD_MARK["TOC"]: 'TOC \\o "1-3" \\h \\z \\u',
@@ -619,6 +718,7 @@ def postprocess(path: Path):
         front, body = doc.sections[1 if has_cover else 0], doc.sections[-1]
         add_page_number(front, "lowerRoman")
         add_page_number(body, "decimal")
+    keep_hyphens(doc)
     doc.save(path)
     return n_eq
 
@@ -683,7 +783,7 @@ def main():
     md_path = OUT / "khoa_luan_ghep.md"
     md_path.write_text(md, encoding="utf-8")
     if missing:
-        print("Khoá trích dẫn không có trong bảng:", ", ".join(sorted(missing)))
+        print("Khóa trích dẫn không có trong bảng:", ", ".join(sorted(missing)))
 
     docx_path = OUT / "KhoaLuan_nhap.docx"
     try:  # tệp đang mở trong Word thì pandoc không ghi đè được → ghi tên khác, không đụng phiên Word đang mở

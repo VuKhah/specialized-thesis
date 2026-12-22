@@ -4,14 +4,14 @@ câu 15 s).
 
 Nguồn (chỉ đọc, không đo lại): `reports/results/rq2_final_2026-10-13/` (T4, batch 1, trọng số ngẫu nhiên — chi phí
 không phụ thuộc trọng số; làm ấm từng độ dài; chia đôi tìm OOM), `reports/results/train_full/*/checkpoints/*/metrics.jsonl`
-(40 ms: 3 seed `s1` = 42, `seed43`, `seed44`; 10 ms: 1 seed). Hình 3.5 lấy WER từ lần chấm chung 16/10:
+(40 ms: 3 seed `s1` = 42, `seed43`, `seed44`; 10 ms: 1 seed). Hình 3.5 lấy WER từ lần chấm 14/11 (đủ seed 43, 44 ở 10 ms):
 `WER_SUMMARY` (trung bình 3 seed + CI 95% bootstrap theo video, cùng nguồn Bảng 3.8) và `RESULTS_WER` (từng seed).
 
     python scripts/rq2_final_tables.py            # bảng + Hình 3.4
     python scripts/rq2_final_tables.py --fig35    # thêm vẽ lại Hình 3.5
 
 Hình 3.5 chỉ vẽ khi có `--fig35` để chạy mặc định không ghi đè PNG. Bản 17/10 (người dùng duyệt): 40 ms đổi từ seed 42
-sang trung bình 3 seed — seed 42 của relPE là run tốt nhất trong 9 run, giữ nó sẽ làm lệch hình.
+sang trung bình 3 seed — seed 42 của relPE là run tốt nhất trong 9 run, giữ nó sẽ làm lệch hình. Bản 21/12: 10 ms cũng là trung bình 3 seed, khớp Bảng 3.1 của quyển.
 
 Output: `reports/results/rq2_tables_2026-10-16/` (`table_3_6_train_cost.csv` — 40 ms trung bình ± SD mẫu 3 seed,
 `table_3_6_train_cost_per_seed.csv` — số từng seed 40 ms, `table_3_7_inference.csv`, `crossover.csv`, `numerics.md`),
@@ -36,8 +36,8 @@ import matplotlib.ticker  # noqa: E402
 sys.stdout.reconfigure(encoding="utf-8")
 RQ2 = Path("reports/results/rq2_final_2026-10-13")
 TRAIN = Path("reports/results/train_full")
-RESULTS_WER = Path("reports/results/clean_test_scored_2026-10-16_chung/results.json")
-WER_SUMMARY = Path("reports/results/error_analysis/clean_test_2026-10-16/summary.csv")
+RESULTS_WER = Path("reports/results/clean_test_scored_2026-11-14_seed10ms/results.json")
+WER_SUMMARY = Path("reports/results/error_analysis/clean_test_2026-11-14_seed10ms/summary.csv")
 OUT = Path("reports/results/rq2_tables_2026-10-16")
 FIG = Path("reports/figures/rq2")
 SENTENCE_S = 15.0  # câu VietSuperSpeech 10–15 s → điểm đại diện cho Hình 3.5
@@ -269,14 +269,14 @@ def fig_latency(curves, oom):
 
 def fig_tradeoff(curves, wer, summary):
     fig, ax = plt.subplots(figsize=(6.3, 3.5))
-    # khoá encoder → (hàng summary.csv, cột results.json từng seed); 10 ms chỉ có 1 seed nên không vẽ chấm seed
-    rows40 = {"mamba": ("40ms_b1", "v2a_mamba"), "conextbimamba": ("40ms_conext", "v2a_conextbimamba"),
-              "conformer_relpos": ("40ms_relpe", "v2a_conformer_relpos")}
-    rows10 = {"mamba": ("10ms_b1", None), "conextbimamba": ("10ms_conext", None),
-              "conformer_relpos": ("10ms_relpe", None), "conformer": ("10ms_nope", None)}
+    # khoá encoder → (hàng summary.csv, cột results.json từng seed); riêng Conformer không PE chỉ có 1 seed nên không vẽ chấm seed
+    rows40 = {"mamba": ("40ms_b1", "v2a_mamba", "_greedy"), "conextbimamba": ("40ms_conext", "v2a_conextbimamba", "_greedy"),
+              "conformer_relpos": ("40ms_relpe", "v2a_conformer_relpos", "_greedy")}
+    rows10 = {"mamba": ("10ms_b1", "v2a10_mamba", ""), "conextbimamba": ("10ms_conext", "v2a10_conextbimamba", ""),
+              "conformer_relpos": ("10ms_relpe", "v2a10_conformer_relpos", ""), "conformer": ("10ms_nope", None, "")}
     pts = []
     for suf, rows, filled, cfg in (("_sub4", rows40, True, "40 ms"), ("", rows10, False, "10 ms")):
-        for e, (row, seed_col) in rows.items():
+        for e, (row, seed_col, tail) in rows.items():
             lab, color, _, mk = ENC[e]
             x = 1000 * at(curves[e + suf], SENTENCE_S)[1]
             r = summary[row]
@@ -285,8 +285,8 @@ def fig_tradeoff(curves, wer, summary):
                         mfc=color if filled else "white", mec=color, mew=1.4,
                         ecolor=color, elinewidth=1.0, capsize=2.5, zorder=3)
             if seed_col:
-                cols = [f"{seed_col}_greedy", f"{seed_col}_seed43_greedy", f"{seed_col}_seed44_greedy"]
-                ax.scatter([x + d for d in (-0.9, 0.0, 0.9)], [100 * wer[c]["wer"] for c in cols], s=7,
+                cols = [f"{seed_col}{s}{tail}" for s in ("", "_seed43", "_seed44")]
+                ax.scatter([x + d for d in (-0.9, 0.5, 0.9)], [100 * wer[c]["wer"] for c in cols], s=7,
                            color=color, alpha=0.55, linewidths=0, zorder=2)
             pts.append((x, m, f"{lab} {cfg}"))
     for key, lab in (("raw_parakeet_fp32", "Parakeet 0,6B dùng trực tiếp"), ("v2a10_parakeet_ft", "Parakeet 0,6B tinh chỉnh")):
@@ -301,10 +301,8 @@ def fig_tradeoff(curves, wer, summary):
                     ha="right" if dx < 0 else "left", va="center")
     ax.set_xlim(0, 40)
     ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:.1f}".replace(".", ",")))
-    ax.set_xlabel(f"độ trễ suy luận trung vị ở câu {SENTENCE_S:.0f} s (ms; T4, batch 1)", fontsize=8, color=INK2)
+    ax.set_xlabel(f"độ trễ suy luận trung vị ở câu {SENTENCE_S:.0f} s (ms; T4, lô 1)", fontsize=8, color=INK2)
     ax.set_ylabel("WER clean-test (%), greedy, CI 95%", fontsize=8, color=INK2)
-    ax.text(0.99, 0.97, "marker đặc: 40 ms, trung bình 3 seed (chấm nhỏ: từng seed) · rỗng: 10 ms, 1 seed",
-            transform=ax.transAxes, fontsize=6.5, color=INK2, ha="right", va="top")
     style(ax)
     fig.tight_layout()
     fig.savefig(FIG / "fig_3_5_wer_rtf.png", dpi=300)

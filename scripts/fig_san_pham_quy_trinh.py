@@ -41,13 +41,13 @@ def main() -> None:
     w, h, y = 2.35, 1.65, 2.15
     xs = [0.1, 2.7, 5.3, 7.9, 10.5]
     box(ax, xs[0], y, w, h, "Audio dài", "podcast dài hàng chục phút\nwav, flac, mp3; đổi về\n16 kHz một kênh", GREY)
-    box(ax, xs[1], y, w, h, "Cắt tại chỗ lặng", "khung năng lượng thấp nhất\ntrong cửa sổ 10–15 s\n→ đoạn 10–15 s, đúng\nđộ dài lúc huấn luyện", BLUE)
+    box(ax, xs[1], y, w, h, "Cắt tại chỗ lặng", "khung năng lượng thấp nhất\ntrong cửa sổ 10-15 s\n→ đoạn 10-15 s, đúng\nđộ dài lúc huấn luyện", BLUE)
     box(ax, xs[2], y, w, h, "Encoder 40 ms + CTC", "Conformer PE (mặc định\ntrên CPU), B1 hoặc\nConExtBiMamba, epoch 37\n→ log-xác suất từng đoạn", BLUE)
-    box(ax, xs[3], y, w, h, "Beam search + LM", f"từ điển + LM 3-gram\n(mục 3.3.3), thưởng b = {b}\ncho từ ngữ cảnh; mốc\nthời gian, độ tin cậy", BLUE)
-    box(ax, xs[4], y, w, h, "Đầu ra", "phụ đề SRT · văn bản\nJSON từng từ\ntrang HTML nghe–đọc\n(bấm từ để nghe)", GREEN)
+    box(ax, xs[3], y, w, h, "Beam search + LM", f"từ điển + LM 3-gram\n(mục 3.1.3), thưởng b = {b}\ncho từ ngữ cảnh; mốc\nthời gian, độ tin cậy", BLUE)
+    box(ax, xs[4], y, w, h, "Đầu ra", "phụ đề SRT · văn bản\nJSON từng từ\ntrang HTML nghe-đọc\n(bấm từ để nghe)", GREEN)
     for a, c in zip(xs[:-1], xs[1:]):
         arrow(ax, a + w, y + h / 2, c, y + h / 2)
-    box(ax, xs[3], 0.15, w, 1.3, "Ngữ cảnh (tuỳ chọn)", "tiêu đề + mô tả tập;\nbỏ đường dẫn, giữ tên\nriêng và từ tiếng Anh", ORANGE)
+    box(ax, xs[3], 0.15, w, 1.3, "Ngữ cảnh (tùy chọn)", "tiêu đề + mô tả tập;\nbỏ đường dẫn, giữ tên\nriêng và từ tiếng Anh", ORANGE)
     arrow(ax, xs[3] + w / 2, 0.15 + 1.3, xs[3] + w / 2, y)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT, dpi=200, bbox_inches="tight", facecolor="white")

@@ -12,6 +12,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.ticker import FuncFormatter
 
 SRC = Path("reports/results/mamba_blackbox_2026-10-27/m3.csv")
 OUT = Path("reports/figures/mamba_blackbox/fig_c_m3_theo_lop.png")
@@ -45,10 +46,13 @@ def main() -> None:
             ax.fill_between(x, [p[2] for p in pts], [p[3] for p in pts], color=color, alpha=0.12, lw=0)
         ax.set_title(f"Cấu hình {res}")
         ax.set_xlabel("Độ sâu tương đối (lớp / số lớp)")
+        for axis in (ax.xaxis, ax.yaxis):
+            axis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:.1f}".replace(".", ",")))
         ax.grid(alpha=0.3)
     axes[0].set_ylabel("Khoảng cách hiệu dụng M3 (giây)")
-    axes[0].legend(fontsize=8)
-    fig.tight_layout()
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=5, fontsize=9, frameon=False)
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT, dpi=200)
     print("ghi", OUT)
