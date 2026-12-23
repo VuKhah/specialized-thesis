@@ -116,3 +116,9 @@ docs/notes/trao_doi/
 # Khoá Gemini của dự án và ghi chú bàn giao cho trợ lý khác: chỉ ở máy, không lên repo public
 gemini.local.env
 Gemini.Neno.md
+
+# Bản web (web_demo/): mô hình ONNX và thư viện onnxruntime-web là tệp lớn, sinh lại bằng
+# web_demo/export_onnx.py và npm pack onnxruntime-web (xem web_demo/README.md); chỉ track mã nguồn trang.
+web_demo/site/models/
+web_demo/site/vendor/
+web_demo/dist/

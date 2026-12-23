@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phiên âm podcast tiếng Việt</title>
+<meta name="claude:search" content="Công cụ phiên âm podcast, phỏng vấn tiếng Việt thành phụ đề ngay trong trình duyệt. Người dùng kéo thả tệp audio, đọc bản ghi đồng bộ với tiếng, duyệt các từ được đề xuất sửa rồi tải SRT, TXT, JSON. Nền đêm đông xanh thẫm có tuyết rơi và mạng hạt nối dây phản ứng theo con trỏ chuột, giống nền LeetCode; khung nội dung trắng, đầu trang kiểu giấy xé. Có phím tắt nghe, dải thời gian đánh dấu từ kém chắc chắn, nhấp đúp để sửa từ; thẻ thứ hai so sánh bốn mô hình nhận dạng tiếng nói trên một câu thu âm.">
+<meta name="description" content="Phiên âm podcast, phỏng vấn tiếng Việt thành phụ đề ngay trong trình duyệt; Gemini gợi ý sửa từ kém chắc chắn. Kèm ba mô hình Mamba/Conformer của khóa luận để đối chiếu.">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="wrap">
+<h1 class="sr-only">Phiên âm podcast tiếng Việt</h1>
+<!-- Tiêu đề lớn bỏ (23/12): Hugging Face đã hiện tên Space phía trên; dải giấy xé chỉ còn thẻ + trạng thái mô hình -->
+<div class="paper"><header class="top">
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="podcast" aria-selected="true">Phiên âm</button>
+    <button role="tab" data-tab="compare">So sánh mô hình</button>
+    <button role="tab" data-tab="info">Giới thiệu</button>
+  </nav>
+  <div id="models-bar" class="models-bar" aria-live="polite"></div>
+</header></div>
+
+<!-- ============================================================ Phiên âm -->
+<section id="tab-podcast" class="tab nofile" role="tabpanel">
+  <input id="file-long" type="file" accept="audio/*,video/*,.wav,.mp3,.m4a,.flac,.ogg,.opus,.webm" hidden>
+  <div class="podcast">
+    <!-- cột trái: các bước; nút chạy ghim ở đáy cột, không phải cuộn mới thấy -->
+    <aside class="side">
+      <div class="side-scroll">
+        <div class="step"><h3><i>1</i>Tệp audio</h3>
+          <div class="file-row"><span id="long-name" class="fname"></span>
+            <label class="btn sm" for="file-long">Đổi tệp</label></div></div>
+
+        <div class="step"><h3><i>2</i>Ngữ cảnh <small>tuỳ chọn</small></h3>
+          <textarea id="long-ctx" rows="2" placeholder="Tiêu đề tập, tên khách mời, thuật ngữ… giúp Gemini sửa đúng tên riêng"></textarea></div>
+
+        <details class="step step-fold"><summary><h3><i>3</i>Sửa lỗi bằng Gemini</h3></summary>
+          <div id="gem-box" class="gem-row">
+            <label class="switch"><input id="gem-auto" type="checkbox" checked><i></i></label>
+            <label for="gem-auto" class="gem-lbl">Tự đề xuất sửa các từ mô hình kém chắc chắn</label>
+          </div>
+          <label class="field" id="gem-key-row">Khoá API Gemini
+            <input id="gem-key" type="password" placeholder="AIza…" autocomplete="off">
+            <small>Lấy miễn phí ở <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>. <span id="gem-key-note"></span></small></label>
+          <button id="btn-gem" class="btn sm wide" disabled>Gửi lại cho Gemini</button>
+        </details>
+
+      </div>
+    </aside>
+
+    <!-- giữa: tờ giấy chỉ chứa bản phiên âm -->
+    <div class="main">
+      <div id="long-prog" class="prog" hidden><div class="fill"></div><span></span></div>
+      <div id="player" class="lf">
+        <label id="drop" class="drop" for="file-long">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+          <b>Kéo thả podcast vào đây</b>
+          <span class="btn primary">Chọn tệp audio</span>
+          <small>mp3, wav, m4a, video… tối đa 60 phút</small>
+        </label>
+        <ol class="how">
+          <li><b>Phiên âm trên máy</b>Lần đầu tải mô hình khoảng 100 MB, các lần sau dùng lại.</li>
+          <li><b>Gemini gợi ý sửa</b>Chỉ những từ mô hình kém chắc chắn, bạn duyệt từng từ.</li>
+          <li><b>Nghe, đọc, tải phụ đề</b>Bấm một từ để nghe đúng chỗ; tải SRT, TXT, JSON.</li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- cột phải: nghe, điều hướng, tải về, đề xuất Gemini -->
+    <aside id="panel" class="panel lf">
+      <!-- nút chạy + tuỳ chọn: bấm chạy thì cả khung ẩn, nhường chỗ cho trình nghe; chọn tệp khác thì hiện lại -->
+      <div id="start-box" class="card-box start-box">
+        <button id="btn-long" class="btn primary big" disabled>Bắt đầu phiên âm</button>
+          <details class="opts"><summary>Tuỳ chọn nâng cao</summary>
+            <label class="field">Mô hình phiên âm <select id="long-model"></select></label>
+            <label class="field">Mô hình Gemini <select id="gem-model"></select></label>
+            <label class="field">Gửi Gemini <b id="gem-top-v">10</b>% số từ kém chắc chắn nhất
+              <input id="gem-top" type="range" min="2" max="30" step="1" value="10"></label>
+            <button id="gem-key-show" class="linkish" type="button" hidden>Dùng khoá API riêng</button>
+          </details>
+      </div>
+      <div id="panel-player"></div>
+      <div id="downloads" class="downloads"></div>
+      <div id="gem-status"></div>
+      <div id="review" class="review" hidden>
+        <div class="review-head"><b>Đề xuất của Gemini</b><small>Bấm một thẻ để nghe đoạn đó. Bỏ dấu chọn nếu sai; có thể sửa lại chữ.</small></div>
+        <div id="review-body" class="rv-list"></div>
+        <div class="inputs">
+          <button id="rv-all" class="btn sm">Chọn hết</button><button id="rv-none" class="btn sm">Bỏ hết</button>
+          <button id="rv-apply" class="btn primary sm">Áp dụng</button>
+        </div>
+      </div>
+      <div id="panel-info"></div>
+    </aside>
+  </div>
+</section>
+
+<!-- ============================================================ So sánh -->
+<section id="tab-compare" class="tab" role="tabpanel" hidden>
+  <div class="cmp-grid">
+    <!-- trái: hai khung lớn, mỗi khung một mô hình; bấm đầu khung để đổi. Bốn mô hình đều chạy, kết quả lưu sẵn -->
+    <div id="cmp-out" class="cmp-pair"></div>
+    <!-- chế độ trực tiếp: một mô hình, giải mã lại phần đang nói mỗi ~0,6 s, chốt đoạn ở chỗ lặng -->
+    <div id="live-out" class="cmp-panel live-panel" hidden>
+      <label class="ph" title="Chọn mô hình trước khi bấm Trực tiếp"><i class="sw"></i>
+        <select id="live-model" class="pick" aria-label="Mô hình cho chế độ trực tiếp"></select>
+        <span class="ptag">gần thời gian thực</span></label>
+      <div class="pstat" id="live-stat"></div>
+      <div class="ptext" id="live-text" aria-live="polite"></div>
+      <div class="live-foot" id="live-foot" hidden></div>
+    </div>
+
+    <!-- phải: nguồn audio, nghe, câu đúng -->
+    <aside class="cmp-side">
+      <div class="card-box" id="cmp-src">
+        <p class="lead">Thu âm (hoặc tệp ngắn) để xem bốn mô hình nghe ra gì. Nhập câu đúng để tính WER. Trực tiếp: chữ hiện trong lúc nói</p>
+        <div class="inputs">
+          <button id="rec" class="btn primary"><span class="dot"></span><span class="lbl">Thu âm</span></button>
+          <button id="live" class="btn" title="Chữ hiện trong lúc nói, trễ vài giây tuỳ tốc độ máy"><span class="dot"></span><span class="lbl">Trực tiếp</span></button>
+          <label class="btn"><input id="file-cmp" type="file" accept="audio/*,video/*,.wav,.mp3,.m4a,.flac,.ogg,.opus,.webm" hidden>Chọn tệp</label>
+          <span id="rec-time" class="muted"></span>
+        </div>
+        <p id="cmp-info" class="audio-info">Bấm Thu âm, nói một câu rồi bấm Dừng.</p>
+      </div>
+      <div class="card-box" id="cmp-refcol">
+        <audio id="cmp-audio" controls hidden></audio>
+        <span id="cmp-meta" class="audio-info"></span>
+        <label class="field" for="cmp-ref">Câu đúng <small>tuỳ chọn, để tính WER</small></label>
+        <textarea id="cmp-ref" rows="4" placeholder="Gõ lại đúng câu vừa nói…"></textarea>
+        <label class="check"><input id="cmp-errors" type="checkbox" checked> Tô chỗ khác biệt</label>
+        <div class="inputs">
+          <button id="cmp-rerun" class="btn sm" disabled>Chạy lại</button>
+          <button id="cmp-again" class="btn sm" hidden>Thu / chọn lại</button>
+        </div>
+      </div>
+      <div id="cmp-legend" class="legend" hidden></div>
+      <details class="note"><summary>Đọc kết quả thế nào?</summary>
+    <p id="bench" class="bench"></p>
+    <p>Zipformer-30M (~6.000 giờ, tác giả khác) là mốc; ba mô hình khóa luận ~12M học 165 giờ nhãn tự động. Số liệu của khóa luận
+      ở Chương 3, không đo ở đây. Thời gian chạy đo trên CPU trình duyệt, không dùng để so tốc độ (RQ2 đo trên GPU).</p>
+    <p>Ba mô hình khóa luận hay sai: tên riêng, từ tiếng Anh, âm đầu gần nhau (m/b, x/s, gi/d).</p>
+  </details>
+    </aside>
+  </div>
+</section>
+
+<!-- ============================================================ Thông tin -->
+<section id="tab-info" class="tab" role="tabpanel" hidden>
+  <div id="info"></div>
+</section>
+
+<footer>Khóa luận tốt nghiệp · <a href="https://github.com/VuKhah/specialized-thesis" target="_blank" rel="noopener">GitHub</a>
+  · Mô hình phiên âm: <a href="https://huggingface.co/hynt/Zipformer-30M-RNNT-6000h" target="_blank" rel="noopener">hynt/Zipformer-30M-RNNT-6000h</a> (CC-BY-NC-ND 4.0)</footer>
+</div>
+</body>
+</html>

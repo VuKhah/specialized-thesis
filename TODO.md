@@ -4,7 +4,31 @@ Viết lại gọn **2026-10-15** sau bản rà soát `docs/notes/review/review_
 checklist kiểm kernel, lệnh đẩy từng phiên) lưu nguyên văn ở `docs/notes/luu_tru/todo_luu_tru_2026-10-15.md`. **Nguồn sự thật
 duy nhất cho việc cần làm / đang chặn / đã xong.** Kế hoạch và quyết định ở `Plan.md`; kiến trúc ở `ARCHITECTURE.md`.
 
-## ▶ PHIÊN SAU BẮT ĐẦU TỪ ĐÂY (đóng phiên 28/11 tối)
+## ▶ PHIÊN SAU (đóng phiên 23/12 tối, hạn nộp 12:00 24/12)
+- [x] Demo web: Space tĩnh https://huggingface.co/spaces/VuKhanh/phien-am-tieng-viet-mamba; thẻ podcast dùng Zipformer-30M fp32 (tốt nhất chạy được trong trình duyệt), ba mô hình khóa luận ở thẻ So sánh; đã thử trên Space thật.
+- [ ] ⛔ Người dùng: khóa Gemini mới, giới hạn tên miền `vukhanh-phien-am-tieng-viet-mamba.static.hf.space` + API Generative Language, project không bật thanh toán; dán vào `config.js` trên Space. **Bắt buộc** (người dùng: Gemini luôn bật sẵn).
+- [x] Bản chính thức: `build/KLTN-TNTT-22110349-TranVuKhanh-SV1.{docx,pdf}`. [ ] Nộp/lên Drive.
+- [x] Commit `web_demo/` (mã + README; models/vendor/dist đã ignore), 23/12 tối. Demo 23/12: giao diện 3 cột + nền đêm đông, So sánh 2 khung, beam + LM 3-gram trong trình duyệt (trùng bản Python 147/147 đoạn), sửa thu âm (PCM), chế độ Trực tiếp. Chi tiết: nhật ký Plan.md 23/12.
+
+(cũ) ## PHIÊN 23/12: MỘT MỤC TIÊU DUY NHẤT, HOÀN THÀNH DEMO WEB (hạn nộp 12:00 24/12)
+- [ ] ⛔ Người dùng `hf auth login` token Write.
+- [ ] Đẩy Space `VuKhanh/phien-am-tieng-viet-mamba` từ `D:/Model/kltn_space`, Secret GEMINI_API_KEY, chờ build, thử trên trình duyệt.
+- [ ] Link khác thì sửa trang cuối; dựng bản khóa tên mới; lên Drive. Chi tiết: Plan.md nhật ký 23/12 (đóng phiên).
+
+(cũ) ## ▶ 23/12: BẢN HOÀN CHỈNH, HẠN 12:00 24/12
+- [x] Mở đầu mục 7: phần tự làm / dùng lại; trang cuối thông tin demo.
+- [ ] ⛔ Token Hugging Face quyền Write (người dùng `hf auth login`) → đẩy Space từ `D:/Model/kltn_space`, thử trên trình duyệt.
+- [x] A1-A4: A3, A4 sửa; A1, A2 giữ. Đầu dòng "-". Rà văn phong, lọc ý lặp: xong.
+
+## ▶ PHIÊN SAU BẮT ĐẦU TỪ ĐÂY (đóng phiên 22/12 chiều)
+
+**▶ 22/12: GVHD nói bài được rồi.** Việc còn lại thầy giao, **hạn 16:00 thứ Tư 23/12/2026**:
+- [ ] ⛔ Nói rõ, nói nhiều hơn phần **"của mình làm"**. Hỏi người dùng trước: thêm vào đâu (quyển bản mới / slide / lời trình
+      bày), thầy chỉ chỗ nào. Không ghi đè bản `SV1` đã nộp. Nguyên liệu: Mở đầu 7, Kết luận 2, Bảng 2.1, mục 2.6, 4.3.
+- [ ] Gộp nhánh `phien-2026-11-28` vào `master` (đã đẩy, chưa gộp) nếu người dùng muốn.
+- [ ] Slide bảo vệ 29/12 (`slide/kich_ban.md`), `hoi_dap_bao_ve.md` khớp bản đã nộp.
+
+(cũ) ▶ PHIÊN SAU BẮT ĐẦU TỪ ĐÂY (đóng phiên 28/11 tối)
 
 **▶ 19/12: GẶP GVHD (báo cáo cuối).** Trang chiếu: `docs/notes/de_cuong_gvhd/gap_thay_2026-12-19/tom_tat_2026-12-19.html` (+ `.pdf`).
 - [ ] ⛔ GVHD: tên đề tài; ký đề cương in trong quyển (có cần khôi phục bảng điểm khác không); hỏi lại ý về hình audio dài 07/11.

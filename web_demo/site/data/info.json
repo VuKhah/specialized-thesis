@@ -1,0 +1,58 @@
+{
+ "models": [
+  {
+   "id": "b1_mamba",
+   "label": "B1 Mamba hai chiều",
+   "encoder": "mamba",
+   "checkpoint": "b1_mamba_40ms_seed42_ep37.pt",
+   "epoch": 37,
+   "seed": 42,
+   "encoder_params": 12330752,
+   "total_params": 14426089,
+   "wer_val": 0.11284575395505249,
+   "wer_val_unseen": 0.11341779588500492,
+   "clean_test_greedy": 0.12644899536321483,
+   "clean_test_lm": 0.11147604327666151,
+   "sha256": "3cdaf6aba2ccb83fc7295f339ed430cd8baffe77b4d3dcd41af6586315cfba74",
+   "onnx_bytes": 61785724
+  },
+  {
+   "id": "conextbimamba",
+   "label": "ConExtBiMamba",
+   "encoder": "conextbimamba",
+   "checkpoint": "conextbimamba_40ms_seed42_ep37.pt",
+   "epoch": 37,
+   "seed": 42,
+   "encoder_params": 12286592,
+   "total_params": 14381929,
+   "wer_val": 0.11280567234890236,
+   "wer_val_unseen": 0.11147013371818286,
+   "clean_test_greedy": 0.13089258114374033,
+   "clean_test_lm": 0.1080950540958269,
+   "sha256": "de71c5ce12d38c26eac8e36fd28eeb4a6b78832e8c813dc0de1fffe12cd55892",
+   "onnx_bytes": 60653215
+  },
+  {
+   "id": "conformer_relpe",
+   "label": "Conformer PE tương đối",
+   "encoder": "conformer_relpos",
+   "checkpoint": "conformer_relpe_40ms_seed42_ep37.pt",
+   "epoch": 37,
+   "seed": 42,
+   "encoder_params": 12777728,
+   "total_params": 14873065,
+   "wer_val": 0.10648480305902819,
+   "wer_val_unseen": 0.10616993831338842,
+   "clean_test_greedy": 0.12105110617331659,
+   "clean_test_lm": 0.10239567233384853,
+   "sha256": "1c4b9116eb824e463f487f19385b06e5ff801b8a08c374ad49ab056b56c49950",
+   "onnx_bytes": 62352284
+  }
+ ],
+ "reference": {
+  "pseudo_label": 0.01767774343122102,
+  "parakeet_ft": 0.09429040672398802,
+  "phowhisper": 0.14857032457496136
+ },
+ "vocab_size": 1001
+}

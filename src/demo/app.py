@@ -113,7 +113,8 @@ def load_clean_test() -> list[dict]:
     with open(CLEAN_TEST_MANIFEST, encoding="utf-8") as f:
         samples = json.load(f)["samples"]
     excluded = load_excluded()
-    return [s for s in samples if (s["split"], s["index"]) not in excluded]
+    # Bản web (Hugging Face Space) không kèm audio VietSuperSpeech: không có audio thì ẩn thẻ Clean-test.
+    return [s for s in samples if (s["split"], s["index"]) not in excluded and (Path(AUDIO_CACHE_DIR) / s["audio"]).exists()]
 
 
 def read_audio(path: str) -> torch.Tensor:
@@ -715,7 +716,7 @@ def build_app(models: dict[str, LoadedModel], tokenizer: BPETokenizer, clean_tes
                      "A); để trống = như Bảng 3.4. Nhập rồi chọn câu khác / bấm nhận dạng lại."
                 if b_title is not None else None)
             toggles = [show_errors, show_more]
-            with gr.Tab("Clean-test"):
+            with gr.Tab("Clean-test", visible=bool(clean_test)):
                 with gr.Row():
                     pick = gr.Dropdown(choices=choices, value=0, label=f"Chọn câu ({len(clean_test)} câu, video giữ riêng)", scale=3)
                     rand = gr.Button("Câu ngẫu nhiên", scale=1)
@@ -725,7 +726,8 @@ def build_app(models: dict[str, LoadedModel], tokenizer: BPETokenizer, clean_tes
                 out_ct = gr.HTML()
                 st_ct = gr.State(None)
                 pick.change(on_clean_test, [pick, mode, title, *toggles], [audio_ct, ref_ct, out_ct, st_ct])
-                app.load(on_clean_test, [pick, mode, title, *toggles], [audio_ct, ref_ct, out_ct, st_ct])
+                if clean_test:
+                    app.load(on_clean_test, [pick, mode, title, *toggles], [audio_ct, ref_ct, out_ct, st_ct])
                 rand.click(on_random, pick, pick)
                 use_name.click(video_title, pick, title).then(on_clean_test, [pick, mode, title, *toggles],
                                                               [audio_ct, ref_ct, out_ct, st_ct])

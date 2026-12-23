@@ -70,6 +70,7 @@ BIA_DEFAULT = {
     "ten_de_tai": "",
     "loai": "KHÓA LUẬN TỐT NGHIỆP KỸ SƯ CNTT",
     "gvhd": "",
+    "gvpb": "",
     "nien_khoa": "",
 }
 PENDING: list[str] = []  # chỗ còn chờ điền, in ra cuối lần chạy
@@ -539,8 +540,12 @@ def review_form(doc, anchor, info, role, page_break):
         _write(_new_para(doc, anchor), [("Họ và tên giáo viên hướng dẫn: ", False, False, False), (gv, False, False, pg)],
                13, L, line=1.5)
     else:
-        _write(_new_para(doc, anchor), [("Họ và tên giáo viên phản biện: \t", False, False, False)], 13, L, line=1.5,
-               tab=dots)
+        if info.get("gvpb"):
+            _write(_new_para(doc, anchor), [("Họ và tên giáo viên phản biện: ", False, False, False),
+                                            (info["gvpb"], False, False, False)], 13, L, line=1.5)
+        else:
+            _write(_new_para(doc, anchor), [("Họ và tên giáo viên phản biện: \t", False, False, False)], 13, L,
+                   line=1.5, tab=dots)
     _write(_new_para(doc, anchor), [("NHẬN XÉT", True, False, False)], 13, C, before=12, after=6)
     for label, n in (("1. Về nội dung đề tài và khối lượng thực hiện:", 3), ("2. Ưu điểm:", 3), ("3. Khuyết điểm:", 3),
                      ("4. Đề nghị cho bảo vệ hay không?", 0), ("5. Đánh giá loại:", 0), ("6. Điểm:", 0)):
@@ -719,6 +724,7 @@ def postprocess(path: Path):
         add_page_number(front, "lowerRoman")
         add_page_number(body, "decimal")
     keep_hyphens(doc)
+    dash_bullets(doc)
     doc.save(path)
     return n_eq
 
@@ -764,6 +770,25 @@ def page_report(pdf_path: Path):
     if start and stop:
         print(f"  → Thân văn (Mở đầu … Kết luận): {stop - start} trang (Mẫu 5: 50–100)")
 
+
+
+def dash_bullets(doc):
+    """Ký hiệu đầu dòng là gạch "-" (GVHD 23/12: thay số thứ tự bằng "-" đầu dòng), thay dấu chấm tròn mặc định của pandoc."""
+    try:
+        numbering = doc.part.numbering_part.element
+    except (KeyError, NotImplementedError):
+        return
+    for lvl in numbering.iter(qn("w:lvl")):
+        fmt = lvl.find(qn("w:numFmt"))
+        if fmt is None or fmt.get(qn("w:val")) != "bullet":
+            continue
+        lvl.find(qn("w:lvlText")).set(qn("w:val"), "-")
+        rpr = lvl.find(qn("w:rPr"))
+        if rpr is not None:
+            fonts = rpr.find(qn("w:rFonts"))
+            if fonts is not None:
+                for k in ("w:ascii", "w:hAnsi", "w:cs"):
+                    fonts.set(qn(k), "Times New Roman")
 
 def main():
     ap = argparse.ArgumentParser()
